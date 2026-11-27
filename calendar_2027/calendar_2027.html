@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<title>2027년 달력 학습지 — 나의 한 해</title>
+<style>
+@page { size: A4 portrait; margin: 9mm 10mm; }
+* { box-sizing: border-box; }
+html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; background: #e0f2f1; color: #004d40;
+ font-family: 'Noto Sans KR', 'Malgun Gothic', sans-serif; font-size: 10.5pt; line-height: 1.5; }
+.toolbar { position: sticky; top: 0; z-index: 50; display: flex; justify-content: space-between; align-items: center;
+ padding: 10px 18px; background: #004d40; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
+.toolbar .title { font-weight: 700; }
+.toolbar .muted { color: #b2dfdb; margin-left: 10px; font-weight: 400; font-size: 0.9em; }
+.toolbar button { background: #ffb300; color: #004d40; border: none; font: inherit; font-weight: 700;
+ padding: 8px 18px; border-radius: 6px; cursor: pointer; }
+
+.page { width: 210mm; min-height: 297mm; margin: 8mm auto; padding: 11mm 12mm;
+ background: #fff; box-shadow: 0 4px 18px rgba(0,0,0,0.12); position: relative; page-break-after: always; }
+.page:last-of-type { page-break-after: auto; }
+
+.page.cover { padding: 12mm 14mm; background: linear-gradient(135deg, #fff 0%, #e0f2f1 60%, #b2dfdb 100%); }
+.cover-top { display: flex; justify-content: space-between; font-size: 0.92em; color: #004d40;
+ border-bottom: 2px solid #00695c; padding-bottom: 8px; margin-bottom: 12px; }
+.cover-top .subject { font-weight: 700; }
+.cover-main { text-align: center; padding: 2px 0; }
+.cover-main .badge { display: inline-block; padding: 6px 20px; border-radius: 20px;
+ background: linear-gradient(90deg, #004d40, #00695c); color: #ffb300; font-weight: 700;
+ font-size: 0.98em; margin-bottom: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); letter-spacing: 0.5px; }
+.cover-main h1 { margin: 0; font-size: 2.4em; letter-spacing: -1.5px; color: #004d40; font-weight: 900; }
+.cover-main h1 .gold { color: #ff6f00; text-shadow: 1px 1px 0 #fff3e0; }
+.cover-main h1.sub { font-size: 1.25em; margin-top: 4px; }
+.cover-main .lead { margin: 6px 0 0; font-size: 1em; color: #004d40; font-weight: 500; }
+.cover-info { background: #fff; border: 2px solid #00695c; border-radius: 12px; padding: 10px 14px; margin-top: 10px; }
+.cover-info h3 { margin: 0 0 6px; color: #004d40; font-size: 1em; }
+.cover-info ul { margin: 0; padding-left: 20px; } .cover-info li { margin: 2px 0; }
+.cover-name { display: flex; gap: 20px; margin-top: 10px; font-size: 0.95em; }
+.cover-name .line { flex: 1; border-bottom: 1.5px solid #004d40; padding-bottom: 3px; }
+.cover-name .label { color: #004d40; font-weight: 700; margin-right: 6px; }
+
+.page-head { display: flex; justify-content: space-between; align-items: flex-end;
+ border-bottom: 2.5px solid #00695c; padding-bottom: 5px; margin-bottom: 8px; }
+.page-head h2 { margin: 0; color: #004d40; font-size: 1.3em; letter-spacing: -0.5px; }
+.page-head .step { font-size: 0.82em; color: #fff; background: #00695c; padding: 3px 10px; border-radius: 11px; font-weight: 700; }
+
+.intro { background: #e0f2f1; border-left: 4px solid #00695c; padding: 7px 11px; margin: 5px 0 8px;
+ border-radius: 0 6px 6px 0; font-size: 0.93em; }
+.intro b { color: #004d40; }
+.tip { background: #fff8e1; border-left: 4px solid #ffa000; padding: 6px 10px; margin: 6px 0;
+ border-radius: 0 6px 6px 0; font-size: 0.88em; }
+.tip b { color: #e65100; }
+.note { background: #e8f5e9; border-left: 4px solid #43a047; padding: 6px 10px; margin: 6px 0;
+ border-radius: 0 6px 6px 0; font-size: 0.88em; }
+.note b { color: #1b5e20; }
+
+.activity { background: #fff; border: 1.8px solid #00695c; border-radius: 10px; padding: 8px 12px; margin: 8px 0; }
+.activity .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.activity h3 { margin: 0; color: #004d40; font-size: 1em; }
+.activity .tag { background: #b2dfdb; color: #004d40; font-size: 0.75em; font-weight: 700;
+ padding: 2px 9px; border-radius: 10px; }
+.activity p { margin: 4px 0; }
+
+.blank { display: inline-block; min-width: 44px; border-bottom: 2px solid #37474f;
+ text-align: center; padding: 0 6px; color: #004d40; font-weight: 700; }
+.blank.short { min-width: 30px; }
+.blank.wide { min-width: 120px; }
+.blank.xwide { min-width: 220px; }
+
+.story { background: #fff3e0; border: 1.5px solid #ffb74d; border-radius: 10px; padding: 8px 12px;
+ margin: 6px 0; font-size: 0.93em; }
+.story b { color: #bf360c; }
+.story .who { display: inline-block; background: #00695c; color: #fff; padding: 2px 10px;
+ border-radius: 10px; font-size: 0.85em; font-weight: 700; margin-right: 6px; }
+
+.year-info { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
+.info-box { background: #fff; border: 2px solid #00695c; border-radius: 10px; padding: 8px 6px; text-align: center; }
+.info-box .num { font-size: 1.5em; font-weight: 900; color: #ff6f00; display: block; line-height: 1; }
+.info-box .lbl { font-size: 0.82em; color: #004d40; font-weight: 700; margin-top: 3px; display: block; }
+.info-box .sub { font-size: 0.75em; color: #78909c; }
+
+.holiday-table { width: 100%; border-collapse: collapse; margin: 6px 0; font-size: 0.9em; }
+.holiday-table th, .holiday-table td { border: 1.2px solid #00695c; padding: 4px 6px; text-align: center; }
+.holiday-table th { background: #b2dfdb; color: #004d40; font-weight: 700; }
+.holiday-table td.left { text-align: left; }
+.holiday-table td.sun { color: #c62828; font-weight: 700; }
+.holiday-table td.sat { color: #1565c0; font-weight: 700; }
+
+.year-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 8px 0; }
+.month-mini { padding: 4px 3px; border: 1.2px solid #00695c; border-radius: 6px; background: #fff; }
+.month-mini h4 { margin: 0 0 3px; text-align: center; font-size: 0.82em; color: #004d40; font-weight: 800; }
+.month-mini table { width: 100%; border-collapse: collapse; font-size: 0.65em; line-height: 1; }
+.month-mini th, .month-mini td { padding: 2px 0; text-align: center; height: 13px; font-weight: 700; }
+.month-mini th { color: #546e7a; font-weight: 800; border-bottom: 1px solid #cfd8dc; }
+.month-mini th.sun, .month-mini td.sun { color: #c62828; }
+.month-mini th.sat, .month-mini td.sat { color: #1565c0; }
+.month-mini td.hol { background: #ffebee; color: #c62828; font-weight: 900; border-radius: 3px; }
+.month-mini td.hol-sub { background: #fff3e0; color: #e65100; font-weight: 800; border-radius: 3px; }
+
+.conv-table { width: 100%; border-collapse: collapse; margin: 5px 0; font-size: 0.91em; }
+.conv-table th, .conv-table td { border: 1.2px solid #00695c; padding: 4px 6px; text-align: center; vertical-align: middle; }
+.conv-table th { background: #b2dfdb; color: #004d40; font-weight: 700; }
+.conv-table td.left { text-align: left; }
+.conv-table .hint { font-size: 0.82em; color: #78909c; }
+
+.quarter-row { display: flex; gap: 5px; margin: 6px 0; }
+.quarter { flex: 1; text-align: center; padding: 6px 4px; border-radius: 8px; font-size: 0.85em; font-weight: 700; }
+.quarter.q1 { background: #f1f8e9; color: #558b2f; border: 1.5px solid #8bc34a; }
+.quarter.q2 { background: #e0f7fa; color: #006064; border: 1.5px solid #26a69a; }
+.quarter.q3 { background: #fff3e0; color: #e65100; border: 1.5px solid #ff9800; }
+.quarter.q4 { background: #e3f2fd; color: #0d47a1; border: 1.5px solid #1976d2; }
+.quarter .months { display: block; font-size: 0.78em; font-weight: 500; color: #37474f; margin-top: 1px; }
+
+.write-box { background: #fff; border: 1.5px solid #00695c; border-radius: 8px; padding: 8px 12px; margin: 6px 0; }
+.write-box .label { font-weight: 700; color: #004d40; margin-bottom: 3px; font-size: 0.9em; }
+.write-box .line { border-bottom: 1.5px solid #cfd8dc; min-height: 20px; margin: 4px 0; }
+
+.checklist { list-style: none; padding-left: 4px; margin: 5px 0; }
+.checklist li { padding: 4px 8px; background: #e0f2f1; margin: 3px 0; border-radius: 6px;
+ border-left: 3px solid #00695c; font-size: 0.93em; }
+.checklist input[type="checkbox"] { margin-right: 6px; transform: scale(1.1); }
+
+.page-foot { position: absolute; bottom: 4mm; left: 0; right: 0; text-align: center; font-size: 0.72em; color: #78909c; }
+@media print { body { background: #fff; } .toolbar { display: none; } .page { box-shadow: none; margin: 0 auto; } }
+
+.legend { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; font-size: 0.82em; margin: 4px 0 6px; }
+.legend .lg { display: inline-flex; align-items: center; gap: 4px; }
+.legend .box { display: inline-block; width: 14px; height: 10px; border-radius: 2px; border: 1px solid #90a4ae; }
+.legend .box.hol { background: #ffebee; }
+.legend .box.sub { background: #fff3e0; }
+.legend .sunc { color: #c62828; font-weight: 800; }
+.legend .satc { color: #1565c0; font-weight: 800; }
+</style>
+</head>
+<body>
+
+<div class="toolbar">
+ <div><span class="title">📅 2027년 달력 학습지 — 나의 한 해</span><span class="muted">특수학급 고등학교 수준</span></div>
+ <button onclick="window.print()">🖨️ 인쇄 / PDF</button>
+</div>
+
+
+<section class="page cover">
+ <div class="cover-top">
+  <span><span class="subject">사회생활 · 수학</span> · 달력 시리즈 · <b>2027년</b></span>
+  <span>2026년 11월 작성</span>
+ </div>
+ <div class="cover-main">
+  <span class="badge">📅 미리 보는 1년</span>
+  <h1><span class="gold">2027년</span></h1>
+  <h1 class="sub">나의 한 해를 계획해요</h1>
+  <p class="lead">실제 2027년 달력을 보면서 내 생일, 명절, 공휴일을 미리 찾아봐요.</p>
+ </div>
+
+ <!-- 2027 기본 정보 박스 -->
+ <div class="year-info">
+  <div class="info-box">
+   <span class="num">365</span>
+   <span class="lbl">일</span>
+   <span class="sub">평년 (윤년 X)</span>
+  </div>
+  <div class="info-box">
+   <span class="num">12</span>
+   <span class="lbl">달</span>
+   <span class="sub">1월 ~ 12월</span>
+  </div>
+  <div class="info-box">
+   <span class="num">52</span>
+   <span class="lbl">주</span>
+   <span class="sub">약 52주 + 1일</span>
+  </div>
+  <div class="info-box">
+   <span class="num">4</span>
+   <span class="lbl">계절</span>
+   <span class="sub">봄·여름·가을·겨울</span>
+  </div>
+ </div>
+
+ <div class="tip"><b>🔎 2027년 특징:</b> 1월 1일(신정)이 <b>금요일</b>부터 시작해요. 2027년은 <b>평년</b>이라서 2월은 28일이에요. (윤년이 아니에요.)</div>
+
+ <!-- 2027 공휴일 요약 -->
+ <div class="activity" style="margin-top:6px;">
+  <div class="head"><h3>📌 2027년 주요 공휴일</h3><span class="tag">실제 날짜</span></div>
+  <table class="holiday-table">
+   <tr><th>월·일</th><th>요일</th><th class="left">공휴일</th><th>월·일</th><th>요일</th><th class="left">공휴일</th></tr>
+   <tr>
+    <td>1월 1일</td><td class="sat" style="color:#2e7d32;">금</td><td class="left">신정 (새해 첫날)</td>
+    <td>6월 6일</td><td class="sun">일</td><td class="left">현충일</td>
+   </tr>
+   <tr>
+    <td>2월 6일</td><td class="sat">토</td><td class="left">설날 (음 1/1)</td>
+    <td>8월 15일</td><td class="sun">일</td><td class="left">광복절</td>
+   </tr>
+   <tr>
+    <td>2월 5~8일</td><td>금~월</td><td class="left">설날 연휴 (대체공휴일 포함)</td>
+    <td>9월 14~16일</td><td>화~목</td><td class="left">추석 연휴 (당일 9/15 수)</td>
+   </tr>
+   <tr>
+    <td>3월 1일</td><td style="color:#2e7d32;">월</td><td class="left">삼일절</td>
+    <td>10월 3일</td><td class="sun">일</td><td class="left">개천절</td>
+   </tr>
+   <tr>
+    <td>5월 5일</td><td style="color:#2e7d32;">수</td><td class="left">어린이날</td>
+    <td>10월 9일</td><td class="sat">토</td><td class="left">한글날</td>
+   </tr>
+   <tr>
+    <td>5월 13일</td><td style="color:#2e7d32;">목</td><td class="left">부처님 오신 날</td>
+    <td>12월 25일</td><td class="sat">토</td><td class="left">성탄절(크리스마스)</td>
+   </tr>
+  </table>
+  <div class="note">🌟 <b>대체공휴일</b>이란? 공휴일이 <b>토요일·일요일</b>과 겹치면, 그 다음 평일을 쉬게 하는 제도예요. (예: 광복절 8/15 일요일 → 8/16 월요일 대체 휴일)</div>
+ </div>
+
+ <div class="cover-info">
+  <h3>🎯 학습 목표</h3>
+  <ul>
+   <li>2027년 달력을 보고, 날짜·요일·공휴일을 정확히 찾을 수 있어요.</li>
+   <li>내 생일·명절·중요한 날이 2027년에 몇 월 며칠, 무슨 요일인지 말할 수 있어요.</li>
+   <li>2027년 한 해의 계획을 분기별·월별로 세울 수 있어요.</li>
+  </ul>
+ </div>
+
+ <div class="cover-name">
+  <div class="line"><span class="label">학년·반·번호:</span></div>
+  <div class="line"><span class="label">이름:</span></div>
+  <div class="line"><span class="label">날짜:</span></div>
+ </div>
+
+ <div class="page-foot">2027 달력 학습지 · 1쪽 / 3</div>
+</section>
+
+
+<section class="page">
+ <div class="page-head">
+  <h2>📘 2027년 전체 달력 — 12개월 한눈에</h2>
+  <span class="step">2쪽 · 보기·연습</span>
+ </div>
+ <div class="intro">
+  아래는 <b>실제 2027년 달력</b>이에요. 빨간 칸은 <b>공휴일</b>, 주황 칸은 <b>대체공휴일</b>이에요. 달력을 보고 질문에 답해 봐요.
+ </div>
+
+ <div class="legend">
+  <span class="lg"><span class="sunc">일</span> 일요일</span>
+  <span class="lg"><span class="satc">토</span> 토요일</span>
+  <span class="lg"><span class="box hol"></span> 공휴일</span>
+  <span class="lg"><span class="box sub"></span> 대체공휴일</span>
+ </div>
+
+ <!-- 12개월 달력 그리드 -->
+ <div class="year-grid">
+
+  <!-- 1월 -->
+  <div class="month-mini">
+   <h4>1월 (January)</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td class="hol">1</td><td class="sat">2</td></tr>
+    <tr><td class="sun">3</td><td>4</td><td>5</td><td>6</td><td>7</td><td>8</td><td class="sat">9</td></tr>
+    <tr><td class="sun">10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td><td class="sat">16</td></tr>
+    <tr><td class="sun">17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td class="sat">23</td></tr>
+    <tr><td class="sun">24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td class="sat">30</td></tr>
+    <tr><td class="sun">31</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 2월 -->
+  <div class="month-mini">
+   <h4>2월 (February) · 설날</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td>1</td><td>2</td><td>3</td><td>4</td><td class="hol">5</td><td class="hol">6</td></tr>
+    <tr><td class="hol">7</td><td class="hol-sub">8</td><td>9</td><td>10</td><td>11</td><td>12</td><td class="sat">13</td></tr>
+    <tr><td class="sun">14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td class="sat">20</td></tr>
+    <tr><td class="sun">21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td class="sat">27</td></tr>
+    <tr><td class="sun">28</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 3월 -->
+  <div class="month-mini">
+   <h4>3월 (March) · 삼일절</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td class="hol">1</td><td>2</td><td>3</td><td>4</td><td>5</td><td class="sat">6</td></tr>
+    <tr><td class="sun">7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td class="sat">13</td></tr>
+    <tr><td class="sun">14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td class="sat">20</td></tr>
+    <tr><td class="sun">21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td class="sat">27</td></tr>
+    <tr><td class="sun">28</td><td>29</td><td>30</td><td>31</td><td></td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 4월 -->
+  <div class="month-mini">
+   <h4>4월 (April)</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td>1</td><td>2</td><td class="sat">3</td></tr>
+    <tr><td class="sun">4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td class="sat">10</td></tr>
+    <tr><td class="sun">11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td class="sat">17</td></tr>
+    <tr><td class="sun">18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td class="sat">24</td></tr>
+    <tr><td class="sun">25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 5월 -->
+  <div class="month-mini">
+   <h4>5월 (May) · 어린이날·부처님오신날</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td></td><td class="sat">1</td></tr>
+    <tr><td class="sun">2</td><td>3</td><td>4</td><td class="hol">5</td><td>6</td><td>7</td><td class="sat">8</td></tr>
+    <tr><td class="sun">9</td><td>10</td><td>11</td><td>12</td><td class="hol">13</td><td>14</td><td class="sat">15</td></tr>
+    <tr><td class="sun">16</td><td>17</td><td>18</td><td>19</td><td>20</td><td>21</td><td class="sat">22</td></tr>
+    <tr><td class="sun">23</td><td>24</td><td>25</td><td>26</td><td>27</td><td>28</td><td class="sat">29</td></tr>
+    <tr><td class="sun">30</td><td>31</td><td></td><td></td><td></td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 6월 -->
+  <div class="month-mini">
+   <h4>6월 (June) · 현충일</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td></td><td>1</td><td>2</td><td>3</td><td>4</td><td class="sat">5</td></tr>
+    <tr><td class="hol">6</td><td>7</td><td>8</td><td>9</td><td>10</td><td>11</td><td class="sat">12</td></tr>
+    <tr><td class="sun">13</td><td>14</td><td>15</td><td>16</td><td>17</td><td>18</td><td class="sat">19</td></tr>
+    <tr><td class="sun">20</td><td>21</td><td>22</td><td>23</td><td>24</td><td>25</td><td class="sat">26</td></tr>
+    <tr><td class="sun">27</td><td>28</td><td>29</td><td>30</td><td></td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 7월 -->
+  <div class="month-mini">
+   <h4>7월 (July)</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td>1</td><td>2</td><td class="sat">3</td></tr>
+    <tr><td class="sun">4</td><td>5</td><td>6</td><td>7</td><td>8</td><td>9</td><td class="sat">10</td></tr>
+    <tr><td class="sun">11</td><td>12</td><td>13</td><td>14</td><td>15</td><td>16</td><td class="sat">17</td></tr>
+    <tr><td class="sun">18</td><td>19</td><td>20</td><td>21</td><td>22</td><td>23</td><td class="sat">24</td></tr>
+    <tr><td class="sun">25</td><td>26</td><td>27</td><td>28</td><td>29</td><td>30</td><td class="sat">31</td></tr>
+   </table>
+  </div>
+
+  <!-- 8월 -->
+  <div class="month-mini">
+   <h4>8월 (August) · 광복절</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td class="sun">1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td><td class="sat">7</td></tr>
+    <tr><td class="sun">8</td><td>9</td><td>10</td><td>11</td><td>12</td><td>13</td><td class="sat">14</td></tr>
+    <tr><td class="hol">15</td><td class="hol-sub">16</td><td>17</td><td>18</td><td>19</td><td>20</td><td class="sat">21</td></tr>
+    <tr><td class="sun">22</td><td>23</td><td>24</td><td>25</td><td>26</td><td>27</td><td class="sat">28</td></tr>
+    <tr><td class="sun">29</td><td>30</td><td>31</td><td></td><td></td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 9월 -->
+  <div class="month-mini">
+   <h4>9월 (September) · 추석</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td><td class="sat">4</td></tr>
+    <tr><td class="sun">5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td class="sat">11</td></tr>
+    <tr><td class="sun">12</td><td>13</td><td class="hol">14</td><td class="hol">15</td><td class="hol">16</td><td>17</td><td class="sat">18</td></tr>
+    <tr><td class="sun">19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td class="sat">25</td></tr>
+    <tr><td class="sun">26</td><td>27</td><td>28</td><td>29</td><td>30</td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 10월 -->
+  <div class="month-mini">
+   <h4>10월 (October) · 개천절·한글날</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td></td><td></td><td></td><td></td><td>1</td><td class="sat">2</td></tr>
+    <tr><td class="hol">3</td><td class="hol-sub">4</td><td>5</td><td>6</td><td>7</td><td>8</td><td class="hol">9</td></tr>
+    <tr><td class="sun">10</td><td class="hol-sub">11</td><td>12</td><td>13</td><td>14</td><td>15</td><td class="sat">16</td></tr>
+    <tr><td class="sun">17</td><td>18</td><td>19</td><td>20</td><td>21</td><td>22</td><td class="sat">23</td></tr>
+    <tr><td class="sun">24</td><td>25</td><td>26</td><td>27</td><td>28</td><td>29</td><td class="sat">30</td></tr>
+    <tr><td class="sun">31</td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 11월 -->
+  <div class="month-mini">
+   <h4>11월 (November)</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td class="sat">6</td></tr>
+    <tr><td class="sun">7</td><td>8</td><td>9</td><td>10</td><td>11</td><td>12</td><td class="sat">13</td></tr>
+    <tr><td class="sun">14</td><td>15</td><td>16</td><td>17</td><td>18</td><td>19</td><td class="sat">20</td></tr>
+    <tr><td class="sun">21</td><td>22</td><td>23</td><td>24</td><td>25</td><td>26</td><td class="sat">27</td></tr>
+    <tr><td class="sun">28</td><td>29</td><td>30</td><td></td><td></td><td></td><td></td></tr>
+   </table>
+  </div>
+
+  <!-- 12월 -->
+  <div class="month-mini">
+   <h4>12월 (December) · 성탄절</h4>
+   <table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    <tr><td></td><td></td><td></td><td>1</td><td>2</td><td>3</td><td class="sat">4</td></tr>
+    <tr><td class="sun">5</td><td>6</td><td>7</td><td>8</td><td>9</td><td>10</td><td class="sat">11</td></tr>
+    <tr><td class="sun">12</td><td>13</td><td>14</td><td>15</td><td>16</td><td>17</td><td class="sat">18</td></tr>
+    <tr><td class="sun">19</td><td>20</td><td>21</td><td>22</td><td>23</td><td>24</td><td class="hol">25</td></tr>
+    <tr><td class="sun">26</td><td class="hol-sub">27</td><td>28</td><td>29</td><td>30</td><td>31</td><td></td></tr>
+   </table>
+  </div>
+
+ </div>
+
+ <!-- 활동 1: 달력 읽기 -->
+ <div class="activity">
+  <div class="head"><h3>활동 1. 2027년 달력 보고 답하기</h3><span class="tag">읽기 · 8문항</span></div>
+  <table class="conv-table">
+   <tr><th>번호</th><th class="left">질문</th><th>답</th></tr>
+   <tr><td>①</td><td class="left">2027년 <b>1월 1일</b>(신정)은 무슨 요일인가요?</td><td>( <span class="blank">&nbsp;</span> )요일</td></tr>
+   <tr><td>②</td><td class="left"><b>삼일절</b>(3/1)은 무슨 요일인가요?</td><td>( <span class="blank">&nbsp;</span> )요일</td></tr>
+   <tr><td>③</td><td class="left"><b>어린이날</b>(5/5)은 무슨 요일인가요?</td><td>( <span class="blank">&nbsp;</span> )요일</td></tr>
+   <tr><td>④</td><td class="left"><b>광복절</b>(8/15)은 무슨 요일인가요? 그러면 대체공휴일은 며칠일까요?</td><td>( <span class="blank">&nbsp;</span> )요일 / 8월 ( <span class="blank short">&nbsp;</span> )일</td></tr>
+   <tr><td>⑤</td><td class="left"><b>추석</b> 당일(9/15)은 무슨 요일인가요?</td><td>( <span class="blank">&nbsp;</span> )요일</td></tr>
+   <tr><td>⑥</td><td class="left"><b>크리스마스</b>(12/25)는 무슨 요일인가요?</td><td>( <span class="blank">&nbsp;</span> )요일</td></tr>
+   <tr><td>⑦</td><td class="left">2027년 <b>2월</b>은 며칠까지 있나요?</td><td>( <span class="blank short">&nbsp;</span> )일</td></tr>
+   <tr><td>⑧</td><td class="left">2027년 <b>마지막 날</b>(12/31)은 무슨 요일인가요?</td><td>( <span class="blank">&nbsp;</span> )요일</td></tr>
+  </table>
+ </div>
+
+ <div class="page-foot">2027 달력 학습지 · 2쪽 / 3</div>
+</section>
+
+
+<section class="page">
+ <div class="page-head">
+  <h2>✍️ 나의 2027년 계획</h2>
+  <span class="step">3쪽 · 적용·쓰기</span>
+ </div>
+ <div class="intro">
+  2027년 달력을 보면서 <b>내 1년</b>을 계획해 봐요. 분기별로 목표를 정하고, 중요한 날을 미리 표시해요.
+ </div>
+
+ <!-- 활동 2: 분기별 구분 -->
+ <div class="activity">
+  <div class="head"><h3>활동 2. 2027년 분기 — 1년을 4등분</h3><span class="tag">알아보기</span></div>
+  <div class="quarter-row">
+   <div class="quarter q1">1분기<span class="months">1·2·3월</span></div>
+   <div class="quarter q2">2분기<span class="months">4·5·6월</span></div>
+   <div class="quarter q3">3분기<span class="months">7·8·9월</span></div>
+   <div class="quarter q4">4분기<span class="months">10·11·12월</span></div>
+  </div>
+  <p style="font-size:0.88em; color:#5d6d7e;">1년(12달)을 3달씩 4개로 나눈 걸 <b>분기(分期)</b>라고 해요. 회사·학교에서 자주 쓰는 말이에요.</p>
+ </div>
+
+ <!-- 활동 3: 2027 나의 중요한 날 -->
+ <div class="activity">
+  <div class="head"><h3>활동 3. 2027년 나의 중요한 날</h3><span class="tag">쓰기 · 5칸</span></div>
+  <p>2027년에 꼭 챙기고 싶은 날을 써 봐요. 달력을 보고 <b>요일도 함께</b> 적어 봐요!</p>
+  <table class="conv-table">
+   <tr><th>번호</th><th>언제</th><th>요일</th><th class="left">무슨 날</th><th class="left">누구와 / 뭐 할지</th></tr>
+   <tr><td>⑨</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일</td><td>( <span class="blank">&nbsp;</span> )</td><td class="left"><span class="blank wide">&nbsp;</span></td><td class="left"><span class="blank wide">&nbsp;</span></td></tr>
+   <tr><td>⑩</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일</td><td>( <span class="blank">&nbsp;</span> )</td><td class="left"><span class="blank wide">&nbsp;</span></td><td class="left"><span class="blank wide">&nbsp;</span></td></tr>
+   <tr><td>⑪</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일</td><td>( <span class="blank">&nbsp;</span> )</td><td class="left"><span class="blank wide">&nbsp;</span></td><td class="left"><span class="blank wide">&nbsp;</span></td></tr>
+   <tr><td>⑫</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일</td><td>( <span class="blank">&nbsp;</span> )</td><td class="left"><span class="blank wide">&nbsp;</span></td><td class="left"><span class="blank wide">&nbsp;</span></td></tr>
+   <tr><td>⑬</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일</td><td>( <span class="blank">&nbsp;</span> )</td><td class="left"><span class="blank wide">&nbsp;</span></td><td class="left"><span class="blank wide">&nbsp;</span></td></tr>
+  </table>
+  <div class="tip">💡 <b>예시:</b> 내 생일 · 가족 생일 · 설날 · 추석 · 어린이날 · 수학여행 · 졸업식 · 개학식 등</div>
+ </div>
+
+ <!-- 활동 4: 분기별 목표 -->
+ <div class="activity">
+  <div class="head"><h3>활동 4. 분기별 목표 세우기</h3><span class="tag">계획 · 4칸</span></div>
+  <p>각 분기(3달)마다 이루고 싶은 목표를 한 가지씩 써 봐요.</p>
+  <table class="conv-table">
+   <tr><th style="width:18%;">분기</th><th class="left">목표 (하고 싶은 일·배우고 싶은 것)</th></tr>
+   <tr><td style="background:#f1f8e9;"><b>1분기</b><br><span style="font-size:0.8em;">1~3월 (봄 시작)</span></td><td class="left"><span class="blank xwide">&nbsp;</span></td></tr>
+   <tr><td style="background:#e0f7fa;"><b>2분기</b><br><span style="font-size:0.8em;">4~6월 (봄~초여름)</span></td><td class="left"><span class="blank xwide">&nbsp;</span></td></tr>
+   <tr><td style="background:#fff3e0;"><b>3분기</b><br><span style="font-size:0.8em;">7~9월 (여름~초가을)</span></td><td class="left"><span class="blank xwide">&nbsp;</span></td></tr>
+   <tr><td style="background:#e3f2fd;"><b>4분기</b><br><span style="font-size:0.8em;">10~12월 (가을~겨울)</span></td><td class="left"><span class="blank xwide">&nbsp;</span></td></tr>
+  </table>
+ </div>
+
+ <!-- 활동 5: 흐름 계산 -->
+ <div class="activity">
+  <div class="head"><h3>활동 5. 2027년 "며칠 뒤?" 계산하기</h3><span class="tag">흐름 · 4문항</span></div>
+  <div class="story">
+   <span class="who">상황</span>하은이와 미정이는 2027년 <b>설날(2/6 토)</b>에 가족과 함께 모이기로 했어요.
+  </div>
+  <table class="conv-table">
+   <tr><th>번호</th><th class="left">질문</th><th>답</th></tr>
+   <tr><td>⑭</td><td class="left">설날(2/6)에서 <b>1주 뒤</b>는 몇 월 며칠, 무슨 요일?</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일 ( <span class="blank">&nbsp;</span> )요일</td></tr>
+   <tr><td>⑮</td><td class="left">설날에서 <b>한 달 뒤</b>는 몇 월 며칠?</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일</td></tr>
+   <tr><td>⑯</td><td class="left">어린이날(5/5)에서 <b>8일 뒤</b>는 몇 월 며칠? (※ 부처님 오신 날과 같은 날)</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일</td></tr>
+   <tr><td>⑰</td><td class="left">내 생일에서 <b>100일 전</b>은 몇 월 며칠? (내 생일: <span class="blank short">&nbsp;</span>월 <span class="blank short">&nbsp;</span>일)</td><td>( <span class="blank short">&nbsp;</span> )월 ( <span class="blank short">&nbsp;</span> )일</td></tr>
+  </table>
+  <div class="note">🌟 <b>힌트:</b> 달력에서 손가락으로 짚어가며 세어 보면 쉬워요. 한 달의 날짜 수(28~31)에 주의!</div>
+ </div>
+
+ <!-- 활동 6: 글쓰기 -->
+ <div class="activity">
+  <div class="head"><h3>활동 6. 짧은 글쓰기 — "2027년 나에게"</h3><span class="tag">쓰기 · 4문장</span></div>
+  <div class="story">
+   <span class="who">주제</span>2027년의 나에게 보내는 짧은 편지를 써 봐요. (올해 고마웠던 일 1가지 + 내년에 하고 싶은 일 2가지 + 나에게 응원 한 마디)
+  </div>
+  <div class="write-box">
+   <div class="label">2027년의 나에게:</div>
+   <div class="line">&nbsp;</div>
+   <div class="line">&nbsp;</div>
+   <div class="line">&nbsp;</div>
+   <div class="line">&nbsp;</div>
+  </div>
+ </div>
+
+ <!-- 자기 점검 -->
+ <div class="activity">
+  <div class="head"><h3>활동 7. 자기 점검</h3><span class="tag">체크리스트</span></div>
+  <ul class="checklist">
+   <li><label><input type="checkbox" disabled> ⑱ 2027년 달력을 보고 어떤 날의 요일을 찾을 수 있다.</label></li>
+   <li><label><input type="checkbox" disabled> ⑲ 2027년 주요 공휴일(설·삼일절·어린이날·광복절·추석·크리스마스)을 안다.</label></li>
+   <li><label><input type="checkbox" disabled> ⑳ 대체공휴일이 무엇인지 설명할 수 있다.</label></li>
+   <li><label><input type="checkbox" disabled> ㉑ 1년을 4개 분기로 나눌 수 있고, 각 분기의 월을 말할 수 있다.</label></li>
+   <li><label><input type="checkbox" disabled> ㉒ 내 2027년 중요한 날 3가지 이상을 날짜·요일과 함께 쓸 수 있다.</label></li>
+  </ul>
+ </div>
+
+ <div class="page-foot">2027 달력 학습지 · 3쪽 / 3</div>
+</section>
+
+
+<!-- NAME_EDITOR_START -->
+<style>
+#name-editor { position: sticky; top: 44px; z-index: 40; background: #fff; border: 1.5px solid #cfd8dc;
+  padding: 10px 14px; margin: 4px auto 0; max-width: 210mm; border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.08); font-size: 0.92em;
+  font-family: 'Noto Sans KR','Malgun Gothic',sans-serif; color: #263238; }
+#name-editor .ne-title { font-weight: 700; margin-bottom: 6px; }
+#name-editor .ne-hint { font-weight: 400; color: #78909c; font-size: 0.85em; margin-left: 6px; }
+#name-editor .ne-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
+#name-editor .ne-cell { display: flex; align-items: center; gap: 4px; background: #f5f7f9;
+  padding: 4px 6px; border-radius: 4px; }
+#name-editor .ne-orig { font-weight: 700; color: #37474f; min-width: 30px; }
+#name-editor input { flex: 1; min-width: 0; padding: 3px 6px; border: 1px solid #b0bec5;
+  border-radius: 4px; font: inherit; }
+#name-editor .ne-actions { margin-top: 6px; display: flex; gap: 8px; }
+#name-editor button { background: #eceff1; border: 1px solid #b0bec5; padding: 3px 10px;
+  border-radius: 4px; cursor: pointer; font: inherit; font-size: 0.9em; color: #263238; }
+#name-editor button:hover { background: #cfd8dc; }
+.sn.changed { background: #fff59d; padding: 0 2px; border-radius: 2px; }
+@media print { #name-editor { display: none; } .sn.changed { background: transparent; padding: 0; } }
+</style>
+<script>
+(function() {
+  var STUDENTS = ['하은','하영','주은','주현','미정','채원','예은'];
+  var found = {};
+  function wrap(node) {
+    if (node.nodeType === 3) {
+      var text = node.nodeValue;
+      var re = new RegExp('(' + STUDENTS.join('|') + ')', 'g');
+      if (!re.test(text)) return;
+      var parent = node.parentNode;
+      var frag = document.createDocumentFragment();
+      var last = 0; re.lastIndex = 0; var m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var span = document.createElement('span');
+        span.className = 'sn';
+        span.setAttribute('data-original', m[1]);
+        span.textContent = m[1];
+        frag.appendChild(span);
+        found[m[1]] = true;
+        last = m.index + m[1].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      parent.replaceChild(frag, node);
+    } else if (node.nodeType === 1 &&
+        ['SCRIPT','STYLE','INPUT','TEXTAREA','BUTTON'].indexOf(node.tagName) === -1 &&
+        node.id !== 'name-editor') {
+      var kids = Array.prototype.slice.call(node.childNodes);
+      for (var i = 0; i < kids.length; i++) wrap(kids[i]);
+    }
+  }
+  function editor(detected) {
+    if (detected.length === 0) return;
+    var panel = document.createElement('div');
+    panel.id = 'name-editor';
+    var cells = detected.map(function(n) {
+      return '<label class="ne-cell"><span class="ne-orig">' + n + '</span> → ' +
+             '<input type="text" data-original="' + n + '" value="' + n + '" maxlength="6"></label>';
+    }).join('');
+    panel.innerHTML =
+      '<div class="ne-title">✏️ 학생 이름 바꾸기 ' +
+      '<span class="ne-hint">(문서에 나온 이름 ' + detected.length + '명 · 입력 즉시 반영 · 인쇄 시 숨김)</span></div>' +
+      '<div class="ne-row">' + cells + '</div>' +
+      '<div class="ne-actions">' +
+      '<button type="button" id="ne-reset">원래대로</button>' +
+      '<button type="button" id="ne-hide">패널 숨기기</button></div>';
+    var toolbar = document.querySelector('.toolbar');
+    if (toolbar && toolbar.parentNode) toolbar.parentNode.insertBefore(panel, toolbar.nextSibling);
+    else document.body.insertBefore(panel, document.body.firstChild);
+    var inputs = panel.querySelectorAll('input');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener('input', function(e) {
+        var orig = e.target.getAttribute('data-original');
+        var v = e.target.value || orig;
+        var spans = document.querySelectorAll('.sn[data-original="' + orig + '"]');
+        for (var j = 0; j < spans.length; j++) {
+          spans[j].textContent = v;
+          if (v !== orig) spans[j].classList.add('changed');
+          else spans[j].classList.remove('changed');
+        }
+      });
+    }
+    document.getElementById('ne-reset').addEventListener('click', function() {
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].value = inputs[i].getAttribute('data-original');
+        var evt = document.createEvent('Event'); evt.initEvent('input', true, true);
+        inputs[i].dispatchEvent(evt);
+      }
+    });
+    document.getElementById('ne-hide').addEventListener('click', function() {
+      panel.style.display = 'none';
+    });
+  }
+  function init() {
+    wrap(document.body);
+    var detected = STUDENTS.filter(function(n) { return found[n]; });
+    editor(detected);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+<!-- NAME_EDITOR_END -->
+
+</body>
+</html>

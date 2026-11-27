@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>📅 달력 연습 앱</title>
+<style>
+:root{
+  --primary:#00897b;
+  --primary-dark:#00695c;
+  --primary-light:#e0f2f1;
+  --navy:#1a2438;
+  --gray:#78909c;
+  --gray2:#b0bec5;
+  --bg:#d9ede9;
+  --line:#e0e0e0;
+  --white:#fff;
+  --green:#43a047;
+  --green-light:#e8f5e9;
+  --red:#e53935;
+  --red-light:#ffebee;
+  --yellow:#ffb300;
+  --yellow-light:#fff8e1;
+  --orange:#fb8c00;
+  --orange-light:#fff3e0;
+  --purple:#8e24aa;
+  --purple-light:#f3e5f5;
+  --pink:#d81b60;
+  --pink-light:#fce4ec;
+  --blue:#1976d2;
+  --blue-light:#e3f2fd;
+  --mint:#26a69a;
+  --mint-light:#e0f2f1;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{overscroll-behavior:none;}
+body{
+  font-family:'Pretendard','Malgun Gothic','맑은 고딕',-apple-system,sans-serif;
+  background:#c8dad7;
+  min-height:100vh;
+  display:flex; justify-content:center;
+  color:var(--navy);
+  -webkit-font-smoothing:antialiased;
+}
+.app{
+  width:100%; max-width:460px;
+  background:var(--bg);
+  min-height:100vh;
+  box-shadow:0 0 40px rgba(0,0,0,.18);
+  display:flex; flex-direction:column; overflow:hidden; position:relative;
+}
+
+/* 상태바 */
+.statusbar{
+  background:var(--white);
+  padding:8px 20px 4px;
+  display:flex; justify-content:space-between; align-items:center;
+  font-size:13px; font-weight:700; color:var(--navy);
+}
+
+/* 헤더 */
+.hdr{
+  background:var(--white);
+  color:var(--navy);
+  padding:12px 16px;
+  display:flex; align-items:center; gap:10px;
+  border-bottom:1px solid var(--line);
+  min-height:52px; position:sticky; top:0; z-index:10;
+}
+.hdr-back{
+  background:transparent; border:none;
+  width:32px; height:32px;
+  font-size:22px; cursor:pointer;
+  color:var(--navy);
+  display:flex; align-items:center; justify-content:center;
+}
+.hdr-back.hidden{visibility:hidden;}
+.hdr-title{font-size:17px; font-weight:700; flex:1;}
+.hdr-right{font-size:14px; color:var(--primary); font-weight:700; padding:4px 8px;}
+
+.screen{display:none; flex:1; overflow-y:auto; padding-bottom:30px;}
+.screen.active{display:block;}
+
+/* 홈 */
+.home-hero{
+  background:linear-gradient(135deg,#00897b 0%,#1976d2 100%);
+  color:#fff;
+  padding:24px 20px 28px;
+  position:relative; overflow:hidden;
+}
+.home-hero::before{
+  content:''; position:absolute;
+  right:-30px; top:-30px;
+  width:140px; height:140px;
+  background:rgba(255,255,255,.1);
+  border-radius:50%;
+}
+.home-hero::after{
+  content:''; position:absolute;
+  right:50px; bottom:-40px;
+  width:90px; height:90px;
+  background:rgba(255,255,255,.08);
+  border-radius:50%;
+}
+.home-greeting{font-size:14px; opacity:.9; margin-bottom:4px;}
+.home-title{font-size:22px; font-weight:800; margin-bottom:6px; line-height:1.3;}
+.home-sub{font-size:13px; opacity:.9; line-height:1.5;}
+
+.live-today{
+  background:rgba(255,255,255,.2);
+  border-radius:16px;
+  padding:14px 16px;
+  margin-top:16px;
+  position:relative; z-index:1;
+}
+.live-today .big{font-size:22px; font-weight:800; letter-spacing:.3px;}
+.live-today .sub{font-size:12px; opacity:.9; margin-top:3px;}
+.live-today .dday{
+  display:inline-block;
+  background:#ffb300;
+  color:#1a2438;
+  font-size:11px; font-weight:800;
+  padding:2px 8px; border-radius:10px;
+  margin-top:6px;
+}
+
+.menu-section{padding:18px 16px 4px;}
+.menu-label{
+  font-size:12px; font-weight:700;
+  color:var(--gray);
+  margin-bottom:10px;
+  padding:0 4px;
+  letter-spacing:.5px;
+}
+.menu-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.menu-card{
+  background:var(--white);
+  border-radius:16px;
+  padding:14px 12px;
+  cursor:pointer;
+  transition:transform .12s, box-shadow .15s;
+  border:2.5px solid transparent;
+  text-align:left; width:100%;
+  font-family:inherit;
+  box-shadow:0 3px 10px rgba(26,36,56,0.08);
+}
+.menu-card:active{transform:translateY(2px); box-shadow:0 1px 4px rgba(26,36,56,0.1);}
+.menu-card .mc-icon{
+  width:42px; height:42px;
+  border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:21px; margin-bottom:8px;
+  background:#fff;
+  box-shadow:0 2px 4px rgba(26,36,56,0.08);
+}
+.menu-card .mc-title{font-size:14.5px; font-weight:800; color:var(--navy); margin-bottom:3px;}
+.menu-card .mc-desc{font-size:11.5px; color:#495366; line-height:1.4; font-weight:500;}
+
+.ic-blue{color:var(--blue);}
+.ic-green{color:var(--green);}
+.ic-orange{color:var(--orange);}
+.ic-purple{color:var(--purple);}
+.ic-pink{color:var(--pink);}
+.ic-mint{color:var(--mint);}
+.ic-yellow{color:var(--yellow);}
+.ic-red{color:var(--red);}
+
+.menu-card:has(.ic-blue){ background:#e3f0fd; border-color:#8fb0f5; }
+.menu-card:has(.ic-green){ background:#dff5ec; border-color:#6dd5b3; }
+.menu-card:has(.ic-orange){ background:#ffebd6; border-color:#ffb876; }
+.menu-card:has(.ic-purple){ background:#ede4fc; border-color:#b296f3; }
+.menu-card:has(.ic-pink){ background:#ffdfeb; border-color:#ff9bbe; }
+.menu-card:has(.ic-mint){ background:#d1f2f1; border-color:#6bddda; }
+.menu-card:has(.ic-yellow){ background:#fff4c9; border-color:#ffd54f; }
+.menu-card:has(.ic-red){ background:#ffd9dc; border-color:#ff8a94; }
+
+/* 공통 콘텐츠 */
+.content{padding:16px 14px;}
+.section-title{font-size:18px; font-weight:800; margin:4px 0 8px; color:var(--navy);}
+.section-desc{font-size:13.5px; color:var(--gray); margin-bottom:14px; line-height:1.5;}
+
+/* 정보 카드 */
+.info-card{
+  background:var(--white);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:10px;
+  border-left:4px solid var(--primary);
+}
+.info-card.green{border-left-color:var(--green);}
+.info-card.orange{border-left-color:var(--orange);}
+.info-card.purple{border-left-color:var(--purple);}
+.info-card.red{border-left-color:var(--red);}
+.info-card.blue{border-left-color:var(--blue);}
+.info-card.yellow{border-left-color:var(--yellow);}
+.info-card h4{font-size:15px; font-weight:800; margin-bottom:6px; display:flex; align-items:center; gap:6px;}
+.info-card p{font-size:13.5px; color:#495366; line-height:1.6;}
+.info-card .hl{background:#fff59d; padding:0 4px; border-radius:3px; font-weight:700;}
+
+/* 흐름 다이어그램 */
+.flow-row{
+  display:flex; align-items:stretch; gap:6px;
+  background:var(--white); border-radius:14px;
+  padding:12px 10px; margin:0 0 12px;
+}
+.flow-item{flex:1; text-align:center; padding:8px 4px; border-radius:10px; border:2px solid;}
+.flow-item.day{background:#e3f2fd; border-color:#1976d2; color:#0d47a1;}
+.flow-item.wk{background:#e8f5e9; border-color:#43a047; color:#1b5e20;}
+.flow-item.mo{background:#fff8e1; border-color:#ffa000; color:#e65100;}
+.flow-item.yr{background:#fce4ec; border-color:#d81b60; color:#880e4f;}
+.flow-item .em{font-size:22px; display:block;}
+.flow-item .ttl{font-size:13px; font-weight:800; margin:4px 0 2px;}
+.flow-item .sb{font-size:10px; font-weight:500; line-height:1.3;}
+.flow-arrow{display:flex; align-items:center; font-size:16px; color:var(--primary-dark); font-weight:900;}
+
+/* 버튼 */
+.btn{
+  background:var(--primary);
+  color:#fff; border:none; border-radius:12px;
+  padding:13px 18px; font-size:15px; font-weight:800;
+  cursor:pointer; width:100%; transition:transform .12s;
+  font-family:inherit;
+}
+.btn:active{transform:scale(.97);}
+.btn:disabled{background:var(--gray2); cursor:not-allowed;}
+.btn.secondary{background:var(--white); color:var(--primary); border:1.5px solid var(--primary);}
+.btn.success{background:var(--green);}
+.btn.warn{background:var(--orange);}
+.btn.ghost{background:transparent; color:var(--primary);}
+.btn-row{display:flex; gap:8px;}
+.btn-row .btn{flex:1;}
+
+/* 달력 큰 보기 */
+.cal-big{
+  background:var(--white); border-radius:16px;
+  padding:14px 12px; margin-bottom:12px;
+}
+.cal-nav{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:8px;
+}
+.cal-nav button{
+  background:var(--primary-light); border:none;
+  color:var(--primary-dark); font-weight:800;
+  width:34px; height:34px; border-radius:10px;
+  cursor:pointer; font-size:16px; font-family:inherit;
+}
+.cal-nav .title{font-size:17px; font-weight:800; color:var(--navy);}
+.cal-tbl{width:100%; border-collapse:collapse;}
+.cal-tbl th, .cal-tbl td{
+  padding:0; text-align:center; width:14.28%;
+  height:38px; font-size:14px; font-weight:600;
+  border:1px solid #eceff1;
+}
+.cal-tbl th{
+  background:#f5f5f5; color:#546e7a;
+  height:28px; font-size:12px; font-weight:800;
+}
+.cal-tbl th.sun, .cal-tbl td.sun{color:var(--red);}
+.cal-tbl th.sat, .cal-tbl td.sat{color:var(--blue);}
+.cal-tbl td.hol{background:#ffebee; color:var(--red); font-weight:800;}
+.cal-tbl td.hol-sub{background:#fff3e0; color:var(--orange); font-weight:800;}
+.cal-tbl td.today{
+  background:var(--primary); color:#fff !important;
+  font-weight:900; border-radius:4px;
+  box-shadow:0 2px 6px rgba(0,137,123,0.4);
+}
+.cal-tbl td.empty{background:transparent; border:none;}
+
+.hol-list{margin-top:8px; padding:10px 12px; background:var(--primary-light); border-radius:10px;}
+.hol-list h5{font-size:13px; font-weight:800; color:var(--primary-dark); margin-bottom:5px;}
+.hol-list ul{list-style:none; padding:0;}
+.hol-list li{font-size:12.5px; padding:2px 0; color:#37474f;}
+.hol-list li b{color:var(--red);}
+
+/* 공휴일 리스트 */
+.hday-item{
+  background:var(--white); border-radius:12px;
+  padding:12px 14px; margin-bottom:8px;
+  display:flex; align-items:center; gap:12px;
+  border-left:4px solid var(--red);
+}
+.hday-item .date-box{
+  text-align:center; min-width:56px;
+  background:var(--red-light);
+  padding:6px 4px; border-radius:10px;
+}
+.hday-item .date-box .m{font-size:11px; font-weight:800; color:var(--red);}
+.hday-item .date-box .d{font-size:20px; font-weight:900; color:var(--red); line-height:1;}
+.hday-item .date-box .wk{font-size:10px; font-weight:700; margin-top:2px; color:#546e7a;}
+.hday-item .body{flex:1;}
+.hday-item .body .ttl{font-size:15px; font-weight:800; color:var(--navy);}
+.hday-item .body .desc{font-size:12px; color:var(--gray); margin-top:2px; line-height:1.4;}
+
+/* 퀴즈 */
+.quiz-progress{
+  background:var(--white); border-radius:12px;
+  padding:10px 14px; margin-bottom:12px;
+  display:flex; align-items:center; gap:10px;
+  font-size:13px; font-weight:700;
+}
+.qp-bar{flex:1; height:8px; background:var(--bg); border-radius:4px; overflow:hidden;}
+.qp-fill{height:100%; background:var(--primary); transition:width .3s; border-radius:4px;}
+.qp-score{color:var(--green); font-weight:800;}
+
+.quiz-card{
+  background:var(--white); border-radius:18px;
+  padding:16px; margin-bottom:12px; text-align:center;
+}
+.quiz-q{font-size:16px; font-weight:700; margin-bottom:12px; color:var(--navy); line-height:1.5;}
+.quiz-q .target{color:var(--primary); font-weight:900;}
+.quiz-q .date{
+  display:inline-block;
+  background:var(--primary-light);
+  color:var(--primary-dark);
+  padding:3px 10px; border-radius:8px;
+  font-weight:800;
+}
+
+.opt-grid{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;}
+.opt-grid.c3{grid-template-columns:1fr 1fr 1fr;}
+.opt-grid.c4{grid-template-columns:1fr 1fr 1fr 1fr;}
+.opt-btn{
+  background:var(--white);
+  border:2px solid var(--line);
+  border-radius:14px;
+  padding:14px 8px;
+  font-size:16px; font-weight:800;
+  cursor:pointer; color:var(--navy);
+  font-family:inherit;
+  transition:all .15s;
+}
+.opt-btn:hover{border-color:var(--primary); background:var(--primary-light);}
+.opt-btn:active{transform:scale(.96);}
+.opt-btn.correct{background:var(--green-light); border-color:var(--green); color:var(--green);}
+.opt-btn.wrong{background:var(--red-light); border-color:var(--red); color:var(--red);}
+.opt-btn:disabled{cursor:default;}
+
+.quiz-feedback{
+  padding:12px 14px; border-radius:12px;
+  margin-top:10px; font-size:13.5px; font-weight:600;
+  text-align:left;
+}
+.quiz-feedback.ok{background:var(--green-light); color:#1b5e20;}
+.quiz-feedback.no{background:var(--red-light); color:#b71c1c;}
+.quiz-feedback b{font-weight:800;}
+
+/* 결과 */
+.result-hero{
+  background:linear-gradient(135deg,#43a047,#00897b);
+  color:#fff; padding:24px 20px; border-radius:18px;
+  text-align:center; margin-bottom:14px;
+}
+.result-hero.low{background:linear-gradient(135deg,#ff9800,#ff5722);}
+.result-hero .em{font-size:48px;}
+.result-hero .big{font-size:28px; font-weight:900; margin-top:4px;}
+.result-hero .sub{font-size:14px; opacity:.92; margin-top:4px;}
+.result-stat{
+  background:var(--white); border-radius:14px;
+  padding:14px; margin-bottom:10px;
+  display:flex; justify-content:space-around;
+  text-align:center;
+}
+.result-stat .st{flex:1;}
+.result-stat .st .n{font-size:26px; font-weight:900; color:var(--primary);}
+.result-stat .st .l{font-size:12px; color:var(--gray); font-weight:700; margin-top:2px;}
+
+/* 계산기 */
+.calc-card{
+  background:var(--white); border-radius:16px;
+  padding:14px; margin-bottom:12px;
+}
+.calc-label{font-size:12px; font-weight:800; color:var(--gray); margin-bottom:5px;}
+.calc-date{
+  display:flex; gap:6px; justify-content:center; align-items:center;
+  margin:8px 0;
+}
+.calc-input{
+  background:var(--primary-light);
+  border:2px solid transparent;
+  border-radius:10px;
+  padding:8px 6px; width:70px;
+  font-size:20px; font-weight:800;
+  text-align:center; color:var(--primary-dark);
+  font-family:'Courier New',monospace;
+}
+.calc-input:focus{outline:none; border-color:var(--primary);}
+.calc-sep{font-size:20px; font-weight:800; color:var(--gray);}
+.calc-result-box{
+  background:linear-gradient(135deg,var(--primary-light),var(--mint-light));
+  border:2px solid var(--primary);
+  border-radius:14px;
+  padding:14px; margin-top:12px;
+  text-align:center;
+}
+.calc-result-box .lbl{font-size:12px; font-weight:800; color:var(--primary-dark);}
+.calc-result-box .big{font-size:24px; font-weight:900; color:var(--navy); margin-top:4px; letter-spacing:.3px;}
+.calc-result-box .sub{font-size:13px; color:var(--gray); margin-top:3px;}
+.calc-tip{
+  background:var(--yellow-light); border-radius:10px;
+  padding:10px 12px; margin-top:8px;
+  font-size:12.5px; color:#5d4037; line-height:1.5;
+}
+
+/* 토스트 */
+.toast{
+  position:fixed; bottom:30px; left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:var(--navy); color:#fff;
+  padding:12px 20px; border-radius:30px;
+  font-size:13px; font-weight:700;
+  opacity:0; transition:opacity .25s, transform .25s;
+  pointer-events:none; z-index:999;
+  box-shadow:0 4px 18px rgba(0,0,0,.2);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(-6px);}
+
+/* 미니 2027 그리드 (overview) */
+.mini12{display:grid; grid-template-columns:repeat(3,1fr); gap:6px;}
+.mini12 .mm{background:#fff; border:1.5px solid var(--primary); border-radius:8px; padding:5px 3px;}
+.mini12 .mm h5{font-size:11px; font-weight:800; text-align:center; color:var(--primary-dark); margin-bottom:3px;}
+.mini12 .mm table{width:100%; border-collapse:collapse; font-size:8px;}
+.mini12 .mm th, .mini12 .mm td{padding:1px 0; text-align:center; font-weight:700;}
+.mini12 .mm th.sun, .mini12 .mm td.sun{color:var(--red);}
+.mini12 .mm th.sat, .mini12 .mm td.sat{color:var(--blue);}
+.mini12 .mm td.hol{background:#ffebee; color:var(--red); font-weight:900; border-radius:2px;}
+.mini12 .mm td.hol-sub{background:#fff3e0; color:var(--orange); font-weight:900; border-radius:2px;}
+
+/* 분기 */
+.quarter-info{display:grid; grid-template-columns:repeat(2,1fr); gap:8px; margin-bottom:10px;}
+.quarter-info .q{padding:10px; border-radius:12px; text-align:center; font-weight:800;}
+.quarter-info .q.q1{background:#f1f8e9; color:#558b2f; border:2px solid #8bc34a;}
+.quarter-info .q.q2{background:#e0f7fa; color:#006064; border:2px solid #26a69a;}
+.quarter-info .q.q3{background:#fff3e0; color:#e65100; border:2px solid #ff9800;}
+.quarter-info .q.q4{background:#e3f2fd; color:#0d47a1; border:2px solid #1976d2;}
+.quarter-info .q .ttl{font-size:16px; font-weight:900;}
+.quarter-info .q .mo{font-size:12px; font-weight:600; margin-top:3px;}
+.quarter-info .q .sns{font-size:11px; opacity:.8; margin-top:2px;}
+
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- 상태바 -->
+  <div class="statusbar">
+    <span id="sb-time">9:41</span>
+    <span>📶 📡 🔋</span>
+  </div>
+
+  <!-- ====== 홈 ====== -->
+  <section class="screen active" data-screen="home">
+    <div class="home-hero">
+      <div class="home-greeting">안녕, <span class="student-name">하은</span>!</div>
+      <div class="home-title">달력을 함께 배워요 📅</div>
+      <div class="home-sub">일·주·달·년 · 2027년 달력 · 공휴일 · 퀴즈까지!</div>
+      <div class="live-today">
+        <div class="big" id="today-big">오늘은 ...</div>
+        <div class="sub" id="today-sub">한 해의 ...번째 날</div>
+        <span class="dday" id="today-dday">D-...</span>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-label">📚 기초 배우기</div>
+      <div class="menu-grid">
+        <button class="menu-card" data-go="learn-units">
+          <div class="mc-icon ic-blue">🔢</div>
+          <div class="mc-title">일·주·달·년</div>
+          <div class="mc-desc">시간의 큰 단위</div>
+        </button>
+        <button class="menu-card" data-go="learn-weekday">
+          <div class="mc-icon ic-green">🗓️</div>
+          <div class="mc-title">요일 배우기</div>
+          <div class="mc-desc">월·화·수·목·금·토·일</div>
+        </button>
+        <button class="menu-card" data-go="learn-month">
+          <div class="mc-icon ic-orange">📆</div>
+          <div class="mc-title">월별 일수</div>
+          <div class="mc-desc">큰 달·작은 달</div>
+        </button>
+        <button class="menu-card" data-go="learn-season">
+          <div class="mc-icon ic-pink">🌸</div>
+          <div class="mc-title">계절과 분기</div>
+          <div class="mc-desc">1년을 4개로</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-label">🗓️ 2027년 달력</div>
+      <div class="menu-grid">
+        <button class="menu-card" data-go="year-view">
+          <div class="mc-icon ic-purple">📅</div>
+          <div class="mc-title">전체 보기</div>
+          <div class="mc-desc">12개월 한눈에</div>
+        </button>
+        <button class="menu-card" data-go="month-view">
+          <div class="mc-icon ic-mint">🔎</div>
+          <div class="mc-title">월별 자세히</div>
+          <div class="mc-desc">1월~12월 넘기기</div>
+        </button>
+        <button class="menu-card" data-go="holidays">
+          <div class="mc-icon ic-red">🎉</div>
+          <div class="mc-title">공휴일</div>
+          <div class="mc-desc">2027년 쉬는 날</div>
+        </button>
+        <button class="menu-card" data-go="calc">
+          <div class="mc-icon ic-yellow">🧮</div>
+          <div class="mc-title">며칠 뒤 계산</div>
+          <div class="mc-desc">N일 뒤는?</div>
+        </button>
+      </div>
+    </div>
+
+    <div class="menu-section">
+      <div class="menu-label">🎯 실전 퀴즈</div>
+      <div class="menu-grid">
+        <button class="menu-card" data-go="quiz-menu">
+          <div class="mc-icon ic-orange">🏆</div>
+          <div class="mc-title">퀴즈 챌린지</div>
+          <div class="mc-desc">종류별 10문제</div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 일·주·달·년 ====== -->
+  <section class="screen" data-screen="learn-units">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">일·주·달·년 배우기</div>
+    </div>
+    <div class="content">
+      <h2 class="section-title">⏳ 시간의 큰 단위</h2>
+      <p class="section-desc">작은 시간이 모이면 큰 시간이 돼요. 일 → 주 → 달 → 년의 흐름을 알아봐요.</p>
+
+      <div class="flow-row">
+        <div class="flow-item day">
+          <span class="em">☀️</span>
+          <div class="ttl">일</div>
+          <div class="sb">1일<br>= 24시간</div>
+        </div>
+        <div class="flow-arrow">▸</div>
+        <div class="flow-item wk">
+          <span class="em">📆</span>
+          <div class="ttl">주</div>
+          <div class="sb">1주<br>= 7일</div>
+        </div>
+        <div class="flow-arrow">▸</div>
+        <div class="flow-item mo">
+          <span class="em">🗓️</span>
+          <div class="ttl">달</div>
+          <div class="sb">1달<br>≒30일</div>
+        </div>
+        <div class="flow-arrow">▸</div>
+        <div class="flow-item yr">
+          <span class="em">🎊</span>
+          <div class="ttl">년</div>
+          <div class="sb">1년<br>=12달</div>
+        </div>
+      </div>
+
+      <div class="info-card blue">
+        <h4>☀️ 일(日) = Day</h4>
+        <p>해가 뜨고 질 때까지가 <span class="hl">하루</span>. <b>24시간</b>이에요. 영어로는 Day.</p>
+      </div>
+      <div class="info-card green">
+        <h4>📆 주(週) = Week</h4>
+        <p>월·화·수·목·금·토·일 <span class="hl">7일</span>이 모여서 1주. 영어로는 Week.</p>
+      </div>
+      <div class="info-card orange">
+        <h4>🗓️ 달 / 월(月) = Month</h4>
+        <p>한 달은 보통 <span class="hl">30일</span>이지만, 달마다 달라요. (28~31일) 영어로는 Month.</p>
+      </div>
+      <div class="info-card red">
+        <h4>🎊 년(年) = Year</h4>
+        <p>12달 = <span class="hl">365일</span>이 1년. 4년에 한 번 <b>윤년</b>은 366일이에요. 영어로는 Year.</p>
+      </div>
+
+      <div class="info-card yellow">
+        <h4>💡 꼭 기억!</h4>
+        <p>1주 = <b>7일</b> · 1달 ≒ <b>30일</b> · 1년 = <b>12달</b> = <b>365일</b> · 1년 ≒ <b>52주</b></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 요일 배우기 ====== -->
+  <section class="screen" data-screen="learn-weekday">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">요일 배우기</div>
+    </div>
+    <div class="content">
+      <h2 class="section-title">🗓️ 7개의 요일</h2>
+      <p class="section-desc">1주일은 7일. 월요일부터 일요일까지 7개의 이름이 있어요.</p>
+
+      <div id="weekday-list"></div>
+
+      <div class="info-card orange">
+        <h4>🟠 평일 (5일)</h4>
+        <p>월·화·수·목·금. 주로 <b>학교·회사</b>에 가는 날이에요.</p>
+      </div>
+      <div class="info-card red">
+        <h4>🔴 주말 (2일)</h4>
+        <p>토요일·일요일. 쉬거나 가족과 보내는 날이에요. 달력에 <span class="hl">빨간색·파란색</span>으로 표시해요.</p>
+      </div>
+      <div class="info-card blue">
+        <h4>💡 영어로도 알아두면 좋아요</h4>
+        <p>월=Mon, 화=Tue, 수=Wed, 목=Thu, 금=Fri, 토=Sat, 일=Sun</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 월별 일수 ====== -->
+  <section class="screen" data-screen="learn-month">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">월별 일수</div>
+    </div>
+    <div class="content">
+      <h2 class="section-title">📆 큰 달·작은 달</h2>
+      <p class="section-desc">달마다 날짜 수가 달라요. 주먹 암기법으로 쉽게 외워요.</p>
+
+      <div id="month-days-list"></div>
+
+      <div class="info-card red">
+        <h4>🔴 큰 달 (31일) — 7개</h4>
+        <p><b>1·3·5·7·8·10·12월</b> — 주먹을 쥐었을 때 뼈마디 <b>위</b>에 올라가요.</p>
+      </div>
+      <div class="info-card blue">
+        <h4>🔵 작은 달 (30일) — 4개</h4>
+        <p><b>4·6·9·11월</b> — 뼈마디 <b>사이</b>에 들어가요. "사·유·구·십일(4·6·9·11)"로 외워요.</p>
+      </div>
+      <div class="info-card purple">
+        <h4>🟣 특별한 달 — 2월</h4>
+        <p>2월은 <b>28일</b> (평년), 4년에 한 번 <b>29일</b> (윤년). 2027년은 평년이라 <b>28일</b>이에요.</p>
+      </div>
+      <div class="info-card yellow">
+        <h4>💡 7·8월 트릭</h4>
+        <p>7월·8월은 이어서 둘 다 <b>31일</b>이에요. 주먹을 바꿔 쥘 때 잘 연결해야 해요!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 계절과 분기 ====== -->
+  <section class="screen" data-screen="learn-season">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">계절과 분기</div>
+    </div>
+    <div class="content">
+      <h2 class="section-title">🌸 1년 = 4계절 = 4분기</h2>
+      <p class="section-desc">1년(12달)을 3달씩 4개로 나눠요. 계절과 분기는 비슷하지만 조금 달라요.</p>
+
+      <h4 style="font-size:15px; font-weight:800; margin:8px 0 6px; color:var(--navy);">🌱 계절 (3·4·5월이 봄)</h4>
+      <div class="quarter-info">
+        <div class="q q1">🌸 봄<div class="mo">3·4·5월</div></div>
+        <div class="q q2" style="background:#e0f7fa; color:#006064; border-color:#26a69a;">🏖️ 여름<div class="mo">6·7·8월</div></div>
+        <div class="q q3" style="background:#fff3e0; color:#e65100; border-color:#ff9800;">🍁 가을<div class="mo">9·10·11월</div></div>
+        <div class="q q4" style="background:#e3f2fd; color:#0d47a1; border-color:#1976d2;">⛄ 겨울<div class="mo">12·1·2월</div></div>
+      </div>
+
+      <h4 style="font-size:15px; font-weight:800; margin:14px 0 6px; color:var(--navy);">📊 분기 (1·2·3월이 1분기)</h4>
+      <div class="quarter-info">
+        <div class="q q1"><div class="ttl">1분기</div><div class="mo">1·2·3월</div><div class="sns">연초·새학년</div></div>
+        <div class="q q2" style="background:#e0f7fa; color:#006064; border-color:#26a69a;"><div class="ttl">2분기</div><div class="mo">4·5·6월</div><div class="sns">봄~초여름</div></div>
+        <div class="q q3" style="background:#fff3e0; color:#e65100; border-color:#ff9800;"><div class="ttl">3분기</div><div class="mo">7·8·9월</div><div class="sns">여름 방학</div></div>
+        <div class="q q4" style="background:#e3f2fd; color:#0d47a1; border-color:#1976d2;"><div class="ttl">4분기</div><div class="mo">10·11·12월</div><div class="sns">가을·연말</div></div>
+      </div>
+
+      <div class="info-card orange">
+        <h4>💡 계절 vs 분기</h4>
+        <p><b>계절</b>은 자연의 변화(날씨·꽃·눈…)로 나눠요. <b>분기</b>는 1년을 균등하게 4등분(3달씩)해요. 그래서 시작 달이 달라요.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 2027 전체 보기 ====== -->
+  <section class="screen" data-screen="year-view">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">2027년 전체 달력</div>
+    </div>
+    <div class="content">
+      <h2 class="section-title">📅 2027년 (평년 365일)</h2>
+      <p class="section-desc">실제 2027년 달력이에요. <span style="color:var(--red); font-weight:800;">빨강</span>=공휴일, <span style="color:var(--orange); font-weight:800;">주황</span>=대체공휴일, 탭하면 자세히 볼 수 있어요.</p>
+      <div class="mini12" id="mini12"></div>
+    </div>
+  </section>
+
+  <!-- ====== 월별 보기 ====== -->
+  <section class="screen" data-screen="month-view">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">2027년 월별 달력</div>
+    </div>
+    <div class="content">
+      <div class="cal-big">
+        <div class="cal-nav">
+          <button id="cal-prev">‹</button>
+          <div class="title" id="cal-title">2027년 1월</div>
+          <button id="cal-next">›</button>
+        </div>
+        <table class="cal-tbl">
+          <thead>
+            <tr>
+              <th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th>
+            </tr>
+          </thead>
+          <tbody id="cal-body"></tbody>
+        </table>
+        <div class="hol-list" id="cal-hol"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 공휴일 ====== -->
+  <section class="screen" data-screen="holidays">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">2027년 공휴일</div>
+    </div>
+    <div class="content">
+      <h2 class="section-title">🎉 2027년 쉬는 날</h2>
+      <p class="section-desc">총 <b id="hol-count">0</b>개의 공휴일·대체공휴일이 있어요.</p>
+      <div id="hol-list"></div>
+    </div>
+  </section>
+
+  <!-- ====== 며칠 뒤 계산 ====== -->
+  <section class="screen" data-screen="calc">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">며칠 뒤 계산기</div>
+    </div>
+    <div class="content">
+      <h2 class="section-title">🧮 N일 뒤는 언제?</h2>
+      <p class="section-desc">시작 날짜에 며칠을 더하면 몇 월 며칠, 무슨 요일일까요?</p>
+
+      <div class="calc-card">
+        <div class="calc-label">시작 날짜 (2027년)</div>
+        <div class="calc-date">
+          <input type="number" class="calc-input" id="calc-m" min="1" max="12" value="1">
+          <span class="calc-sep">월</span>
+          <input type="number" class="calc-input" id="calc-d" min="1" max="31" value="1">
+          <span class="calc-sep">일</span>
+        </div>
+        <div class="calc-label">며칠 뒤?</div>
+        <div class="calc-date">
+          <input type="number" class="calc-input" id="calc-n" min="-365" max="730" value="7" style="width:120px;">
+          <span class="calc-sep">일</span>
+        </div>
+        <button class="btn" id="calc-go">계산하기</button>
+
+        <div class="calc-result-box" id="calc-result" style="display:none;">
+          <div class="lbl">📅 결과</div>
+          <div class="big" id="calc-ans">—</div>
+          <div class="sub" id="calc-ans-sub">—</div>
+        </div>
+
+        <div class="calc-tip">
+          💡 <b>빠른 버튼:</b>
+          <div style="display:flex; gap:6px; margin-top:6px; flex-wrap:wrap;">
+            <button class="btn secondary" style="padding:6px 10px; font-size:12px; width:auto;" data-quick="7">+7일 (1주)</button>
+            <button class="btn secondary" style="padding:6px 10px; font-size:12px; width:auto;" data-quick="30">+30일 (한 달)</button>
+            <button class="btn secondary" style="padding:6px 10px; font-size:12px; width:auto;" data-quick="100">+100일</button>
+            <button class="btn secondary" style="padding:6px 10px; font-size:12px; width:auto;" data-quick="-7">−7일 (1주 전)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== 퀴즈 메뉴 ====== -->
+  <section class="screen" data-screen="quiz-menu">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">퀴즈 선택</div>
+    </div>
+    <div class="content">
+      <h2 class="section-title">🏆 퀴즈 챌린지</h2>
+      <p class="section-desc">5가지 종류, 각 10문제. 몇 점 맞출 수 있을까요?</p>
+
+      <button class="menu-card" style="display:block; width:100%; margin-bottom:10px;" data-quiz="units">
+        <div class="mc-icon ic-blue" style="float:left; margin-right:12px;">🔢</div>
+        <div class="mc-title" style="font-size:16px;">기초 환산</div>
+        <div class="mc-desc">1주=며칠? 1년=몇 달? 등</div>
+      </button>
+
+      <button class="menu-card" style="display:block; width:100%; margin-bottom:10px;" data-quiz="mdays">
+        <div class="mc-icon ic-orange" style="float:left; margin-right:12px;">📆</div>
+        <div class="mc-title" style="font-size:16px;">월별 일수</div>
+        <div class="mc-desc">○월은 며칠까지?</div>
+      </button>
+
+      <button class="menu-card" style="display:block; width:100%; margin-bottom:10px;" data-quiz="weekday">
+        <div class="mc-icon ic-green" style="float:left; margin-right:12px;">🗓️</div>
+        <div class="mc-title" style="font-size:16px;">2027 요일 맞추기</div>
+        <div class="mc-desc">2027년 ○월 ○일은 무슨 요일?</div>
+      </button>
+
+      <button class="menu-card" style="display:block; width:100%; margin-bottom:10px;" data-quiz="holidays">
+        <div class="mc-icon ic-red" style="float:left; margin-right:12px;">🎉</div>
+        <div class="mc-title" style="font-size:16px;">공휴일</div>
+        <div class="mc-desc">○○은 몇 월 며칠?</div>
+      </button>
+
+      <button class="menu-card" style="display:block; width:100%; margin-bottom:10px;" data-quiz="season">
+        <div class="mc-icon ic-pink" style="float:left; margin-right:12px;">🌸</div>
+        <div class="mc-title" style="font-size:16px;">계절·분기</div>
+        <div class="mc-desc">6월은 어느 계절? 몇 분기?</div>
+      </button>
+    </div>
+  </section>
+
+  <!-- ====== 퀴즈 진행 ====== -->
+  <section class="screen" data-screen="quiz-play">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title" id="qp-title">퀴즈</div>
+    </div>
+    <div class="content">
+      <div class="quiz-progress">
+        <span id="qp-num">1/10</span>
+        <div class="qp-bar"><div class="qp-fill" id="qp-fill" style="width:10%;"></div></div>
+        <span class="qp-score"><span id="qp-score">0</span>점</span>
+      </div>
+      <div class="quiz-card">
+        <div class="quiz-q" id="qp-q">질문</div>
+        <div class="opt-grid" id="qp-opts"></div>
+      </div>
+      <div id="qp-fb"></div>
+      <button class="btn" id="qp-next" style="display:none;">다음 ▶</button>
+    </div>
+  </section>
+
+  <!-- ====== 퀴즈 결과 ====== -->
+  <section class="screen" data-screen="quiz-result">
+    <div class="hdr">
+      <button class="hdr-back" data-back>←</button>
+      <div class="hdr-title">퀴즈 결과</div>
+    </div>
+    <div class="content">
+      <div class="result-hero" id="qr-hero">
+        <div class="em" id="qr-em">🎉</div>
+        <div class="big" id="qr-big">0점</div>
+        <div class="sub" id="qr-sub">10문제 중 ○개 맞았어요</div>
+      </div>
+      <div class="result-stat">
+        <div class="st"><div class="n" id="qr-ok">0</div><div class="l">정답</div></div>
+        <div class="st"><div class="n" id="qr-no" style="color:var(--red);">0</div><div class="l">오답</div></div>
+        <div class="st"><div class="n" id="qr-rate">0%</div><div class="l">정답률</div></div>
+      </div>
+      <div class="btn-row">
+        <button class="btn secondary" id="qr-again">다시 풀기</button>
+        <button class="btn" id="qr-home">홈으로</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ========== 2027년 달력 데이터 ========== */
+const YEAR = 2027;
+const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31]; // 2027 평년
+const WEEK_KOR = ['일','월','화','수','목','금','토'];
+// 2027년 1월 1일 = 금요일 (요일 인덱스 5)
+const JAN1_DOW = 5;
+
+// 요일 계산 함수 (2027년 전용)
+function dayOfWeek(month, day) {
+  // 1월 1일부터 며칠 지났는지 계산
+  let elapsed = day - 1;
+  for (let i = 1; i < month; i++) elapsed += DAYS_IN_MONTH[i-1];
+  return (JAN1_DOW + elapsed) % 7;
+}
+function dateToWeekday(m, d){ return WEEK_KOR[dayOfWeek(m, d)]; }
+
+// 2027년 공휴일 데이터
+const HOLIDAYS = [
+  {m:1,  d:1,  name:'신정',       desc:'새해 첫날', sub:false},
+  {m:2,  d:5,  name:'설날 연휴',   desc:'음력 1월 1일 전날 (설 전날)', sub:false},
+  {m:2,  d:6,  name:'설날',       desc:'음력 1월 1일 (설 당일)', sub:false},
+  {m:2,  d:7,  name:'설날 연휴',   desc:'설 다음날 (일요일)', sub:false},
+  {m:2,  d:8,  name:'대체공휴일',  desc:'설날 연휴 대체 (2/7 일요일)', sub:true},
+  {m:3,  d:1,  name:'삼일절',     desc:'3·1 독립운동 기념일', sub:false},
+  {m:5,  d:5,  name:'어린이날',   desc:'어린이의 날', sub:false},
+  {m:5,  d:13, name:'부처님 오신 날', desc:'음력 4월 8일', sub:false},
+  {m:6,  d:6,  name:'현충일',     desc:'순국선열·호국영령 추모', sub:false},
+  {m:8,  d:15, name:'광복절',     desc:'1945년 해방 기념', sub:false},
+  {m:8,  d:16, name:'대체공휴일', desc:'광복절 대체 (8/15 일요일)', sub:true},
+  {m:9,  d:14, name:'추석 연휴',   desc:'추석 전날', sub:false},
+  {m:9,  d:15, name:'추석',       desc:'음력 8월 15일 (추석 당일)', sub:false},
+  {m:9,  d:16, name:'추석 연휴',   desc:'추석 다음날', sub:false},
+  {m:10, d:3,  name:'개천절',     desc:'단군 신화 기념', sub:false},
+  {m:10, d:4,  name:'대체공휴일', desc:'개천절 대체 (10/3 일요일)', sub:true},
+  {m:10, d:9,  name:'한글날',     desc:'한글 창제 기념', sub:false},
+  {m:10, d:11, name:'대체공휴일', desc:'한글날 대체 (10/9~10 주말)', sub:true},
+  {m:12, d:25, name:'성탄절',     desc:'크리스마스', sub:false},
+  {m:12, d:27, name:'대체공휴일', desc:'성탄절 대체 (12/25~26 주말)', sub:true},
+];
+
+function getHoliday(m, d){
+  return HOLIDAYS.find(h => h.m===m && h.d===d);
+}
+
+const MONTHS_LABEL = ['1월','2월','3월','4월','5월','6월','7월','8월','9월','10월','11월','12월'];
+
+/* ========== 상태 관리 ========== */
+const State = {
+  screenStack: ['home'],
+  currentMonth: 1,
+  quiz: null,
+  studentName: localStorage.getItem('cal_student_name') || '하은',
+};
+
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $$(sel, root){ return Array.from((root||document).querySelectorAll(sel)); }
+
+/* ========== 화면 전환 ========== */
+function showScreen(name, push=true){
+  $$('.screen').forEach(s => s.classList.remove('active'));
+  const target = $(`[data-screen="${name}"]`);
+  if (target) target.classList.add('active');
+  if (push) State.screenStack.push(name);
+  window.scrollTo(0,0);
+  // 화면별 초기화
+  if (name === 'year-view') renderMini12();
+  if (name === 'month-view') renderMonthView(State.currentMonth);
+  if (name === 'holidays') renderHolidays();
+  if (name === 'learn-weekday') renderWeekdayList();
+  if (name === 'learn-month') renderMonthDaysList();
+}
+function goBack(){
+  if (State.screenStack.length <= 1){ showScreen('home', false); return; }
+  State.screenStack.pop();
+  const prev = State.screenStack[State.screenStack.length-1];
+  showScreen(prev, false);
+}
+
+document.addEventListener('click', e=>{
+  const go = e.target.closest('[data-go]');
+  if (go){ showScreen(go.dataset.go); return; }
+  const back = e.target.closest('[data-back]');
+  if (back){ goBack(); return; }
+  const quiz = e.target.closest('[data-quiz]');
+  if (quiz){ startQuiz(quiz.dataset.quiz); return; }
+});
+
+/* ========== 상단 상태바 시계 ========== */
+function updateClock(){
+  const now = new Date();
+  const h = now.getHours();
+  const m = String(now.getMinutes()).padStart(2,'0');
+  $('#sb-time').textContent = h + ':' + m;
+}
+setInterval(updateClock, 10000);
+updateClock();
+
+/* ========== 오늘 정보 ========== */
+function renderToday(){
+  const now = new Date();
+  const y = now.getFullYear();
+  const mo = now.getMonth()+1;
+  const d = now.getDate();
+  const dow = WEEK_KOR[now.getDay()];
+  $('#today-big').textContent = `${y}년 ${mo}월 ${d}일 ${dow}요일`;
+
+  // 올해 몇 번째 날인지
+  const start = new Date(y, 0, 1);
+  const diff = Math.floor((now - start)/(1000*60*60*24)) + 1;
+  const isLeap = ((y%4===0 && y%100!==0) || (y%400===0));
+  const totalDays = isLeap ? 366 : 365;
+  $('#today-sub').textContent = `${y}년 ${totalDays}일 중 ${diff}번째 날`;
+
+  // D-day to 2027-01-01
+  const target = new Date(2027, 0, 1);
+  const dday = Math.ceil((target - now)/(1000*60*60*24));
+  if (dday > 0) $('#today-dday').textContent = `2027년까지 D-${dday}`;
+  else if (dday === 0) $('#today-dday').textContent = `🎉 2027년 D-Day!`;
+  else $('#today-dday').textContent = `2027년 ${Math.abs(dday)}일째`;
+}
+renderToday();
+
+/* ========== 요일 리스트 ========== */
+function renderWeekdayList(){
+  const list = $('#weekday-list');
+  if (list.children.length) return;
+  const items = [
+    {k:'월', e:'Mon', c:'blue', d:'한 주의 시작. 학교·회사 가는 날.'},
+    {k:'화', e:'Tue', c:'green', d:'둘째 날. "불의 날"이란 뜻.'},
+    {k:'수', e:'Wed', c:'orange', d:'일주일 중간. "물의 날"이란 뜻.'},
+    {k:'목', e:'Thu', c:'purple', d:'넷째 날. "나무의 날"이란 뜻.'},
+    {k:'금', e:'Fri', c:'yellow', d:'평일의 끝. "쇠(금)의 날"이란 뜻.'},
+    {k:'토', e:'Sat', c:'blue', d:'주말 시작. 달력에 파란색.'},
+    {k:'일', e:'Sun', c:'red', d:'주말 끝. 달력에 빨간색.'},
+  ];
+  list.innerHTML = items.map(it =>
+    `<div class="info-card ${it.c}">
+      <h4>${it.k}요일 (${it.e})</h4>
+      <p>${it.d}</p>
+    </div>`
+  ).join('');
+}
+
+/* ========== 월별 일수 리스트 ========== */
+function renderMonthDaysList(){
+  const list = $('#month-days-list');
+  if (list.children.length) return;
+  const items = DAYS_IN_MONTH.map((d, i) => {
+    const m = i+1;
+    const big = (d === 31);
+    const feb = (m === 2);
+    const cls = feb ? 'purple' : (big ? 'red' : 'blue');
+    const kind = feb ? '특별' : (big ? '큰 달' : '작은 달');
+    return `<div class="info-card ${cls}" style="padding:10px 14px;">
+      <h4>${m}월 — ${d}일 (${kind})</h4>
+    </div>`;
+  }).join('');
+  list.innerHTML = items;
+}
+
+/* ========== 2027 전체 보기 (미니 12개월) ========== */
+function renderMini12(){
+  const host = $('#mini12');
+  if (host.children.length) return;
+  let html = '';
+  for (let m = 1; m <= 12; m++){
+    html += `<div class="mm"><h5>${m}월</h5>${buildMonthTable(m, true)}</div>`;
+  }
+  host.innerHTML = html;
+}
+
+/* ========== 월별 테이블 생성 (공통) ========== */
+function buildMonthTable(month, mini){
+  const dim = DAYS_IN_MONTH[month-1];
+  const firstDow = dayOfWeek(month, 1);
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push({d:null});
+  for (let d = 1; d <= dim; d++){
+    const dow = (firstDow + d - 1) % 7;
+    const hol = getHoliday(month, d);
+    cells.push({d, dow, hol});
+  }
+  while (cells.length % 7) cells.push({d:null});
+  const rows = [];
+  for (let i = 0; i < cells.length; i += 7){
+    const row = cells.slice(i, i+7);
+    rows.push('<tr>' + row.map(c => {
+      if (!c.d) return '<td class="empty"></td>';
+      const cls = [];
+      if (c.hol && c.hol.sub) cls.push('hol-sub');
+      else if (c.hol) cls.push('hol');
+      else if (c.dow === 0) cls.push('sun');
+      else if (c.dow === 6) cls.push('sat');
+      return `<td class="${cls.join(' ')}">${c.d}</td>`;
+    }).join('') + '</tr>';
+  }
+  return `<table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    ${rows.join('')}
+  </table>`;
+}
+
+/* ========== 월별 자세히 보기 ========== */
+function renderMonthView(month){
+  State.currentMonth = month;
+  $('#cal-title').textContent = `2027년 ${month}월`;
+
+  const dim = DAYS_IN_MONTH[month-1];
+  const firstDow = dayOfWeek(month, 1);
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push({d:null});
+  for (let d = 1; d <= dim; d++){
+    const dow = (firstDow + d - 1) % 7;
+    cells.push({d, dow, hol:getHoliday(month, d)});
+  }
+  while (cells.length % 7) cells.push({d:null});
+
+  let html = '';
+  for (let i = 0; i < cells.length; i += 7){
+    html += '<tr>' + cells.slice(i, i+7).map(c => {
+      if (!c.d) return '<td class="empty"></td>';
+      const cls = [];
+      if (c.hol && c.hol.sub) cls.push('hol-sub');
+      else if (c.hol) cls.push('hol');
+      else if (c.dow === 0) cls.push('sun');
+      else if (c.dow === 6) cls.push('sat');
+      return `<td class="${cls.join(' ')}">${c.d}</td>`;
+    }).join('') + '</tr>';
+  }
+  $('#cal-body').innerHTML = html;
+
+  // 공휴일 리스트
+  const hols = HOLIDAYS.filter(h => h.m === month);
+  if (hols.length === 0){
+    $('#cal-hol').innerHTML = '<h5>🎉 이 달의 공휴일</h5><p style="font-size:12.5px; color:#78909c;">공휴일이 없어요.</p>';
+  } else {
+    $('#cal-hol').innerHTML = `<h5>🎉 ${month}월의 공휴일</h5><ul>` +
+      hols.map(h => {
+        const dow = dateToWeekday(h.m, h.d);
+        return `<li>${h.sub?'🟠':'🔴'} <b>${h.m}/${h.d}</b> (${dow}) · ${h.name}</li>`;
+      }).join('') + '</ul>';
+  }
+}
+$('#cal-prev').addEventListener('click', ()=>{
+  const m = State.currentMonth === 1 ? 12 : State.currentMonth - 1;
+  renderMonthView(m);
+});
+$('#cal-next').addEventListener('click', ()=>{
+  const m = State.currentMonth === 12 ? 1 : State.currentMonth + 1;
+  renderMonthView(m);
+});
+
+/* ========== 공휴일 리스트 ========== */
+function renderHolidays(){
+  const host = $('#hol-list');
+  if (host.children.length) return;
+  const uniqueHols = HOLIDAYS;
+  $('#hol-count').textContent = uniqueHols.length;
+  host.innerHTML = uniqueHols.map(h => {
+    const dow = dateToWeekday(h.m, h.d);
+    const dowCls = dow==='일'?'color:var(--red);':dow==='토'?'color:var(--blue);':'';
+    const borderCls = h.sub ? 'style="border-left-color:var(--orange);"' : '';
+    const emoji = h.sub ? '🟠' : '🔴';
+    return `<div class="hday-item" ${borderCls}>
+      <div class="date-box" ${h.sub?'style="background:#fff3e0;"':''}>
+        <div class="m" ${h.sub?'style="color:var(--orange);"':''}>${h.m}월</div>
+        <div class="d" ${h.sub?'style="color:var(--orange);"':''}>${h.d}</div>
+        <div class="wk" style="${dowCls}">${dow}요일</div>
+      </div>
+      <div class="body">
+        <div class="ttl">${emoji} ${h.name}</div>
+        <div class="desc">${h.desc}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ========== 며칠 뒤 계산기 ========== */
+function calcNDaysLater(){
+  let m = parseInt($('#calc-m').value, 10);
+  let d = parseInt($('#calc-d').value, 10);
+  let n = parseInt($('#calc-n').value, 10);
+  if (isNaN(m) || m < 1 || m > 12){ toast('월은 1~12로 입력해 주세요.'); return; }
+  const dim = DAYS_IN_MONTH[m-1];
+  if (isNaN(d) || d < 1 || d > dim){ toast(m + '월은 ' + dim + '일까지 있어요.'); return; }
+  if (isNaN(n)){ toast('며칠 뒤인지 숫자로 입력해 주세요.'); return; }
+
+  // 2027년 1월 1일 기준 day index
+  let dayIdx = 0;
+  for (let i = 1; i < m; i++) dayIdx += DAYS_IN_MONTH[i-1];
+  dayIdx += (d - 1);
+  dayIdx += n;
+
+  // 결과 연도·월·일·요일 계산
+  let resYear = YEAR;
+  let totalInYear = 365; // 2027 평년
+  while (dayIdx < 0){
+    resYear--;
+    const leap = ((resYear%4===0 && resYear%100!==0) || (resYear%400===0));
+    const prevTotal = leap ? 366 : 365;
+    dayIdx += prevTotal;
+  }
+  while (true){
+    const leap = ((resYear%4===0 && resYear%100!==0) || (resYear%400===0));
+    const t = leap ? 366 : 365;
+    if (dayIdx < t) { totalInYear = t; break; }
+    dayIdx -= t;
+    resYear++;
+  }
+  // 그 해의 month/day 찾기
+  const leap = ((resYear%4===0 && resYear%100!==0) || (resYear%400===0));
+  const dimArr = [31, (leap?29:28), 31,30,31,30,31,31,30,31,30,31];
+  let resM = 1; let rem = dayIdx;
+  while (rem >= dimArr[resM-1]){ rem -= dimArr[resM-1]; resM++; }
+  const resD = rem + 1;
+
+  // 요일 계산: 2027/1/1 = 금(5) 기준
+  let totalDiff = -0;
+  if (resYear === YEAR){
+    let elapsed = resD - 1;
+    for (let i = 1; i < resM; i++) elapsed += dimArr[i-1];
+    totalDiff = elapsed;
+  } else {
+    // 2027/1/1 기준 날짜 차 계산
+    let elapsed = resD - 1;
+    for (let i = 1; i < resM; i++) elapsed += dimArr[i-1];
+    if (resYear > YEAR){
+      for (let y = YEAR; y < resYear; y++){
+        const lp = ((y%4===0 && y%100!==0) || (y%400===0));
+        elapsed += lp ? 366 : 365;
+      }
+    } else {
+      for (let y = resYear; y < YEAR; y++){
+        const lp = ((y%4===0 && y%100!==0) || (y%400===0));
+        elapsed -= lp ? 366 : 365;
+      }
+    }
+    totalDiff = elapsed;
+  }
+  let dow = ((JAN1_DOW + totalDiff) % 7 + 7) % 7;
+  const dowStr = WEEK_KOR[dow];
+
+  // 시작 요일
+  const startDow = WEEK_KOR[dayOfWeek(m, d)];
+  const nAbs = Math.abs(n);
+  const direction = n >= 0 ? '뒤' : '전';
+
+  $('#calc-result').style.display = 'block';
+  $('#calc-ans').textContent = `${resYear}년 ${resM}월 ${resD}일 ${dowStr}요일`;
+  const hol = (resYear === YEAR) ? getHoliday(resM, resD) : null;
+  const holText = hol ? ` · 🎉 ${hol.name}` : '';
+  $('#calc-ans-sub').textContent =
+    `${YEAR}년 ${m}월 ${d}일(${startDow}) 에서 ${nAbs}일 ${direction}${holText}`;
+}
+$('#calc-go').addEventListener('click', calcNDaysLater);
+$$('[data-quick]').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    $('#calc-n').value = btn.dataset.quick;
+    calcNDaysLater();
+  });
+});
+
+/* ========== 퀴즈 ========== */
+const QUIZ_TYPES = {
+  units: '기초 환산',
+  mdays: '월별 일수',
+  weekday: '2027 요일',
+  holidays: '공휴일',
+  season: '계절·분기',
+};
+
+function shuffle(arr){
+  const a = arr.slice();
+  for (let i = a.length-1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+
+function genQuestions(type){
+  const qs = [];
+  if (type === 'units'){
+    const bank = [
+      {q:'1주일은 며칠인가요?', a:'7일', opts:['5일','6일','7일','8일']},
+      {q:'2주는 며칠인가요?', a:'14일', opts:['10일','12일','14일','15일']},
+      {q:'1년은 몇 달인가요?', a:'12달', opts:['10달','11달','12달','13달']},
+      {q:'1년은 며칠인가요? (평년)', a:'365일', opts:['360일','365일','366일','370일']},
+      {q:'윤년은 며칠인가요?', a:'366일', opts:['364일','365일','366일','367일']},
+      {q:'반 년(半年)은 몇 달인가요?', a:'6달', opts:['3달','4달','6달','8달']},
+      {q:'1달은 며칠인가요? (대부분)', a:'30~31일', opts:['28일','29일','30~31일','32일']},
+      {q:'21일은 몇 주인가요?', a:'3주', opts:['2주','3주','4주','5주']},
+      {q:'1년은 약 몇 주인가요?', a:'52주', opts:['48주','50주','52주','56주']},
+      {q:'2년은 며칠인가요? (윤년 없음)', a:'730일', opts:['720일','725일','730일','735일']},
+      {q:'1분기는 몇 달인가요?', a:'3달', opts:['2달','3달','4달','6달']},
+      {q:'하루는 몇 시간인가요?', a:'24시간', opts:['12시간','20시간','24시간','48시간']},
+    ];
+    const pick = shuffle(bank).slice(0, 10);
+    pick.forEach(it => qs.push({q:it.q, opts:shuffle(it.opts), a:it.a}));
+  } else if (type === 'mdays'){
+    const monthInfo = DAYS_IN_MONTH.map((d,i)=>({m:i+1, d}));
+    const pick = shuffle(monthInfo).slice(0, 10);
+    pick.forEach(it => {
+      const correct = it.d === 28 ? '28일' : it.d + '일';
+      const opts = shuffle(['28일','29일','30일','31일']);
+      qs.push({q:`<span class="target">2027년 ${it.m}월</span>은 며칠까지 있나요?`, opts, a:correct});
+    });
+  } else if (type === 'weekday'){
+    // 랜덤 2027 날짜 10개
+    const picks = [];
+    const used = new Set();
+    // 공휴일·주요 날짜 섞어서
+    const seedDates = [
+      {m:1, d:1}, {m:3, d:1}, {m:5, d:5}, {m:5, d:13},
+      {m:6, d:6}, {m:8, d:15}, {m:9, d:15}, {m:10, d:3},
+      {m:10, d:9}, {m:12, d:25}, {m:7, d:17}, {m:11, d:11},
+      {m:4, d:5}, {m:2, d:14},
+    ];
+    const seedShuffled = shuffle(seedDates).slice(0, 7);
+    seedShuffled.forEach(d => { picks.push(d); used.add(d.m*100+d.d); });
+    while (picks.length < 10){
+      const m = Math.floor(Math.random()*12)+1;
+      const d = Math.floor(Math.random()*DAYS_IN_MONTH[m-1])+1;
+      if (used.has(m*100+d)) continue;
+      used.add(m*100+d);
+      picks.push({m, d});
+    }
+    picks.forEach(it => {
+      const correct = WEEK_KOR[dayOfWeek(it.m, it.d)] + '요일';
+      const opts = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+      qs.push({q:`2027년 <span class="date">${it.m}월 ${it.d}일</span>은 무슨 요일인가요?`, opts:shuffle(opts), a:correct});
+    });
+  } else if (type === 'holidays'){
+    // 공휴일 이름 → 날짜
+    const bank = [
+      {n:'신정 (새해 첫날)', a:'1월 1일', opts:['1월 1일','1월 2일','12월 31일','1월 15일']},
+      {n:'삼일절', a:'3월 1일', opts:['2월 28일','3월 1일','3월 3일','3월 15일']},
+      {n:'어린이날', a:'5월 5일', opts:['5월 1일','5월 5일','5월 8일','5월 15일']},
+      {n:'현충일', a:'6월 6일', opts:['6월 1일','6월 6일','6월 10일','6월 25일']},
+      {n:'광복절', a:'8월 15일', opts:['8월 10일','8월 14일','8월 15일','8월 25일']},
+      {n:'개천절', a:'10월 3일', opts:['10월 1일','10월 3일','10월 9일','11월 3일']},
+      {n:'한글날', a:'10월 9일', opts:['10월 3일','10월 9일','10월 15일','11월 9일']},
+      {n:'성탄절(크리스마스)', a:'12월 25일', opts:['12월 24일','12월 25일','12월 26일','1월 1일']},
+      {n:'2027년 설날', a:'2월 6일', opts:['1월 29일','2월 6일','2월 17일','1월 15일']},
+      {n:'2027년 추석', a:'9월 15일', opts:['9월 10일','9월 15일','9월 25일','10월 5일']},
+      {n:'2027년 부처님 오신 날', a:'5월 13일', opts:['4월 8일','5월 5일','5월 13일','5월 25일']},
+    ];
+    shuffle(bank).slice(0, 10).forEach(it => {
+      qs.push({q:`<span class="target">${it.n}</span>은 몇 월 며칠일까요?`, opts:shuffle(it.opts), a:it.a});
+    });
+  } else if (type === 'season'){
+    const bank = [
+      {q:'3월은 어느 계절인가요?', a:'봄', opts:['봄','여름','가을','겨울']},
+      {q:'6월은 어느 계절인가요?', a:'여름', opts:['봄','여름','가을','겨울']},
+      {q:'9월은 어느 계절인가요?', a:'가을', opts:['봄','여름','가을','겨울']},
+      {q:'12월은 어느 계절인가요?', a:'겨울', opts:['봄','여름','가을','겨울']},
+      {q:'1월은 몇 분기인가요?', a:'1분기', opts:['1분기','2분기','3분기','4분기']},
+      {q:'5월은 몇 분기인가요?', a:'2분기', opts:['1분기','2분기','3분기','4분기']},
+      {q:'8월은 몇 분기인가요?', a:'3분기', opts:['1분기','2분기','3분기','4분기']},
+      {q:'11월은 몇 분기인가요?', a:'4분기', opts:['1분기','2분기','3분기','4분기']},
+      {q:'봄에 해당하는 달은?', a:'3·4·5월', opts:['1·2·3월','3·4·5월','4·5·6월','5·6·7월']},
+      {q:'겨울에 해당하는 달은?', a:'12·1·2월', opts:['10·11·12월','11·12·1월','12·1·2월','1·2·3월']},
+      {q:'1분기는 어느 달인가요?', a:'1·2·3월', opts:['1·2·3월','3·4·5월','4·5·6월','1·4·7월']},
+      {q:'1년은 몇 개 분기인가요?', a:'4분기', opts:['2분기','3분기','4분기','6분기']},
+    ];
+    shuffle(bank).slice(0, 10).forEach(it => qs.push({q:it.q, opts:shuffle(it.opts), a:it.a}));
+  }
+  return qs;
+}
+
+function startQuiz(type){
+  const qs = genQuestions(type);
+  State.quiz = { type, qs, idx: 0, score: 0, ok: 0, no: 0 };
+  $('#qp-title').textContent = QUIZ_TYPES[type] + ' 퀴즈';
+  showScreen('quiz-play');
+  renderQ();
+}
+
+function renderQ(){
+  const Q = State.quiz;
+  const cur = Q.qs[Q.idx];
+  $('#qp-num').textContent = (Q.idx+1) + '/10';
+  $('#qp-fill').style.width = ((Q.idx+1)*10) + '%';
+  $('#qp-score').textContent = Q.score;
+  $('#qp-q').innerHTML = cur.q;
+  const grid = $('#qp-opts');
+  const cls = cur.opts.length <= 2 ? '' : (cur.opts.length === 3 ? 'c3' : '');
+  grid.className = 'opt-grid ' + cls;
+  grid.innerHTML = cur.opts.map(o => `<button class="opt-btn" data-opt="${o}">${o}</button>`).join('');
+  $('#qp-fb').innerHTML = '';
+  $('#qp-next').style.display = 'none';
+
+  grid.querySelectorAll('.opt-btn').forEach(b => {
+    b.addEventListener('click', ()=>{
+      const chosen = b.dataset.opt;
+      const correct = (chosen === cur.a);
+      grid.querySelectorAll('.opt-btn').forEach(x => {
+        x.disabled = true;
+        if (x.dataset.opt === cur.a) x.classList.add('correct');
+        else if (x.dataset.opt === chosen) x.classList.add('wrong');
+      });
+      if (correct){
+        Q.score += 10;
+        Q.ok++;
+        $('#qp-fb').innerHTML = '<div class="quiz-feedback ok">✅ <b>정답!</b> 잘했어요.</div>';
+      } else {
+        Q.no++;
+        $('#qp-fb').innerHTML = `<div class="quiz-feedback no">❌ <b>오답!</b> 정답은 <b>${cur.a}</b> 이에요.</div>`;
+      }
+      $('#qp-score').textContent = Q.score;
+      $('#qp-next').style.display = 'block';
+      $('#qp-next').textContent = (Q.idx === 9) ? '결과 보기 🏁' : '다음 ▶';
+    });
+  });
+}
+$('#qp-next').addEventListener('click', ()=>{
+  const Q = State.quiz;
+  if (Q.idx === 9){ showResult(); return; }
+  Q.idx++;
+  renderQ();
+});
+
+function showResult(){
+  const Q = State.quiz;
+  const rate = Math.round(Q.ok/10*100);
+  showScreen('quiz-result');
+  const hero = $('#qr-hero');
+  hero.classList.toggle('low', rate < 60);
+  $('#qr-em').textContent = rate >= 90 ? '🏆' : rate >= 70 ? '🎉' : rate >= 50 ? '👍' : '💪';
+  $('#qr-big').textContent = Q.score + '점';
+  $('#qr-sub').textContent = `10문제 중 ${Q.ok}개 맞았어요`;
+  $('#qr-ok').textContent = Q.ok;
+  $('#qr-no').textContent = Q.no;
+  $('#qr-rate').textContent = rate + '%';
+}
+$('#qr-again').addEventListener('click', ()=> startQuiz(State.quiz.type));
+$('#qr-home').addEventListener('click', ()=>{ State.screenStack = ['home']; showScreen('home', false); });
+
+/* ========== 토스트 ========== */
+let toastTimer = null;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=> el.classList.remove('show'), 1800);
+}
+</script>
+
+
+<!-- NAME_EDITOR_START -->
+<style>
+#name-editor { position: fixed; bottom: 10px; right: 10px; z-index: 999;
+  background: #fff; border: 1.5px solid #cfd8dc;
+  padding: 8px 10px; border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15); font-size: 0.85em;
+  font-family: 'Pretendard','Malgun Gothic',sans-serif; color: #263238;
+  max-width: 280px; }
+#name-editor .ne-title { font-weight: 700; margin-bottom: 4px; font-size: 0.9em; }
+#name-editor .ne-hint { font-weight: 400; color: #78909c; font-size: 0.85em; }
+#name-editor .ne-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 4px; }
+#name-editor .ne-cell { display: flex; align-items: center; gap: 3px; background: #f5f7f9;
+  padding: 3px 5px; border-radius: 4px; font-size: 0.9em; }
+#name-editor .ne-orig { font-weight: 700; color: #37474f; min-width: 26px; font-size: 0.9em; }
+#name-editor input { flex: 1; min-width: 0; padding: 2px 4px; border: 1px solid #b0bec5;
+  border-radius: 3px; font: inherit; font-size: 0.9em; }
+#name-editor .ne-actions { margin-top: 4px; display: flex; gap: 6px; }
+#name-editor button { background: #eceff1; border: 1px solid #b0bec5; padding: 2px 8px;
+  border-radius: 3px; cursor: pointer; font: inherit; font-size: 0.85em; color: #263238; }
+#name-editor button:hover { background: #cfd8dc; }
+.sn.changed { background: #fff59d; padding: 0 2px; border-radius: 2px; }
+#ne-toggle { position: fixed; bottom: 10px; right: 10px; z-index: 998;
+  background: #00897b; color: #fff; border: none; width: 40px; height: 40px;
+  border-radius: 50%; font-size: 18px; cursor: pointer;
+  box-shadow: 0 3px 10px rgba(0,0,0,0.2); display: none; }
+@media print { #name-editor, #ne-toggle { display: none !important; } .sn.changed { background: transparent; padding: 0; } }
+</style>
+<script>
+(function() {
+  var STUDENTS = ['하은','하영','주은','주현','미정','채원','예은'];
+  var found = {};
+  function wrap(node) {
+    if (node.nodeType === 3) {
+      var text = node.nodeValue;
+      var re = new RegExp('(' + STUDENTS.join('|') + ')', 'g');
+      if (!re.test(text)) return;
+      var parent = node.parentNode;
+      var frag = document.createDocumentFragment();
+      var last = 0; re.lastIndex = 0; var m;
+      while ((m = re.exec(text)) !== null) {
+        if (m.index > last) frag.appendChild(document.createTextNode(text.slice(last, m.index)));
+        var span = document.createElement('span');
+        span.className = 'sn';
+        span.setAttribute('data-original', m[1]);
+        span.textContent = m[1];
+        frag.appendChild(span);
+        found[m[1]] = true;
+        last = m.index + m[1].length;
+      }
+      if (last < text.length) frag.appendChild(document.createTextNode(text.slice(last)));
+      parent.replaceChild(frag, node);
+    } else if (node.nodeType === 1 &&
+        ['SCRIPT','STYLE','INPUT','TEXTAREA','BUTTON'].indexOf(node.tagName) === -1 &&
+        node.id !== 'name-editor' && node.id !== 'ne-toggle') {
+      var kids = Array.prototype.slice.call(node.childNodes);
+      for (var i = 0; i < kids.length; i++) wrap(kids[i]);
+    }
+  }
+  function editor(detected) {
+    if (detected.length === 0) return;
+    var panel = document.createElement('div');
+    panel.id = 'name-editor';
+    var cells = detected.map(function(n) {
+      return '<label class="ne-cell"><span class="ne-orig">' + n + '</span>→' +
+             '<input type="text" data-original="' + n + '" value="' + n + '" maxlength="6"></label>';
+    }).join('');
+    panel.innerHTML =
+      '<div class="ne-title">✏️ 이름 바꾸기 ' +
+      '<span class="ne-hint">(' + detected.length + '명)</span></div>' +
+      '<div class="ne-row">' + cells + '</div>' +
+      '<div class="ne-actions">' +
+      '<button type="button" id="ne-reset">원래</button>' +
+      '<button type="button" id="ne-hide">접기</button></div>';
+    document.body.appendChild(panel);
+
+    var toggleBtn = document.createElement('button');
+    toggleBtn.id = 'ne-toggle';
+    toggleBtn.textContent = '✏️';
+    toggleBtn.title = '이름 편집기 열기';
+    document.body.appendChild(toggleBtn);
+
+    var inputs = panel.querySelectorAll('input');
+    for (var i = 0; i < inputs.length; i++) {
+      inputs[i].addEventListener('input', function(e) {
+        var orig = e.target.getAttribute('data-original');
+        var v = e.target.value || orig;
+        var spans = document.querySelectorAll('.sn[data-original="' + orig + '"]');
+        for (var j = 0; j < spans.length; j++) {
+          spans[j].textContent = v;
+          if (v !== orig) spans[j].classList.add('changed');
+          else spans[j].classList.remove('changed');
+        }
+      });
+    }
+    document.getElementById('ne-reset').addEventListener('click', function() {
+      for (var i = 0; i < inputs.length; i++) {
+        inputs[i].value = inputs[i].getAttribute('data-original');
+        var evt = document.createEvent('Event'); evt.initEvent('input', true, true);
+        inputs[i].dispatchEvent(evt);
+      }
+    });
+    document.getElementById('ne-hide').addEventListener('click', function() {
+      panel.style.display = 'none';
+      toggleBtn.style.display = 'block';
+    });
+    toggleBtn.addEventListener('click', function() {
+      panel.style.display = 'block';
+      toggleBtn.style.display = 'none';
+    });
+  }
+  function init() {
+    wrap(document.body);
+    var detected = STUDENTS.filter(function(n) { return found[n]; });
+    editor(detected);
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else { init(); }
+})();
+</script>
+<!-- NAME_EDITOR_END -->
+
+</body>
+</html>
