@@ -1059,7 +1059,7 @@ function buildMonthTable(month, mini){
       else if (c.dow === 0) cls.push('sun');
       else if (c.dow === 6) cls.push('sat');
       return `<td class="${cls.join(' ')}">${c.d}</td>`;
-    }).join('') + '</tr>';
+    }).join('') + '</tr>');
   }
   return `<table>
     <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
