@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>📅 달력 배우기 — 2027년</title>
+<title>📅 달력 배우기 — 연도 선택</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
@@ -83,6 +83,20 @@ button{font-family:inherit; cursor:pointer;}
 }
 .ctrl-btn:hover{background:rgba(0,0,0,.04); color:var(--ink);}
 .ctrl-btn.active{background:var(--paper); color:var(--accent-ink); box-shadow:var(--shadow-sm);}
+.year-switch .y-in{
+  width:3.8rem; text-align:center;
+  background:var(--paper); border:none;
+  padding:.35rem .35rem; border-radius:.5rem;
+  font:inherit; font-weight:900; font-size:.9rem;
+  color:var(--accent-ink); font-variant-numeric:tabular-nums;
+  box-shadow:var(--shadow-sm);
+  -moz-appearance:textfield;
+}
+.year-switch .y-in::-webkit-outer-spin-button,
+.year-switch .y-in::-webkit-inner-spin-button{-webkit-appearance:none; margin:0;}
+.year-switch .y-in:focus{outline:none; box-shadow:0 0 0 2px var(--accent);}
+.year-switch .ctrl-btn[data-year]{font-size:1rem; padding:.35rem .55rem;}
+.year-switch .ctrl-btn.y-today{font-size:.78rem;}
 
 /* ────── 공통 ────── */
 main{max-width:1100px; margin:0 auto; padding:1.5rem;}
@@ -374,7 +388,14 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
   <div class="header-inner">
     <div class="brand">
       <span class="brand-emoji">📅</span>
-      <span>달력 배우기 · 2027</span>
+      <span>달력 배우기 · <span id="brand-year">2027</span></span>
+    </div>
+    <div class="ctrl-group year-switch">
+      <span class="ctrl-lbl">연도</span>
+      <button class="ctrl-btn" data-year="-1" title="이전 해">◀</button>
+      <input type="number" class="y-in" id="y-in" min="1900" max="2100" value="2027">
+      <button class="ctrl-btn" data-year="+1" title="다음 해">▶</button>
+      <button class="ctrl-btn y-today" id="y-today" title="올해로 이동">올해</button>
     </div>
     <div class="ctrl-group">
       <span class="ctrl-lbl">글자</span>
@@ -394,7 +415,7 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
       <h1 class="hero-date" id="hero-date">—</h1>
       <div class="hero-chips">
         <span class="hchip accent">📍 올해 <b id="hero-day-no">0</b>번째 날</span>
-        <span class="hchip">🎯 2027년까지 <b id="hero-dday">D−0</b></span>
+        <span class="hchip">🎯 <b id="hero-dday-year">2027</b>년까지 <b id="hero-dday">D−0</b></span>
         <span class="hchip api" id="api-chip">🌐 <span id="api-txt">공휴일 API 로딩…</span></span>
       </div>
     </div>
@@ -441,8 +462,8 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
   <section class="sec">
     <div class="cal-head">
       <div>
-        <h2 class="sec-title"><span class="em">📅</span>2027년 달력</h2>
-        <p class="sec-sub">1월 1일 금요일 시작 · 평년 365일</p>
+        <h2 class="sec-title"><span class="em">📅</span><span id="cal-title">2027</span>년 달력</h2>
+        <p class="sec-sub" id="cal-sub">1월 1일 금요일 시작 · 평년 365일</p>
       </div>
       <div class="cal-legend">
         <span><span class="dot hol"></span>공휴일</span>
@@ -455,7 +476,7 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
 
   <!-- ────── 3. 공휴일 ────── -->
   <section class="sec">
-    <h2 class="sec-title"><span class="em">🎉</span>2027년 쉬는 날 <span style="font-size:1rem; color:var(--muted); font-weight:600;">(<span id="hol-count">0</span>개)</span></h2>
+    <h2 class="sec-title"><span class="em">🎉</span><span id="hol-title">2027</span>년 쉬는 날 <span style="font-size:1rem; color:var(--muted); font-weight:600;">(<span id="hol-count">0</span>개)</span></h2>
     <p class="sec-sub">공휴일이 토·일에 겹치면 다음 평일이 <b>대체 휴일</b>이 돼요.</p>
     <div class="hol-list" id="hol-list"></div>
   </section>
@@ -467,7 +488,7 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
     <div class="calc">
       <div class="calc-row">
         <div class="calc-field">
-          <label class="lbl">시작 날짜 (2027년)</label>
+          <label class="lbl">시작 날짜 (<span id="calc-year">2027</span>년)</label>
           <div class="calc-inputs">
             <input type="number" class="calc-in" id="cm" min="1" max="12" value="1">
             <span class="calc-sep">월</span>
@@ -502,43 +523,53 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
 
 <footer class="footer">
   <p><b>오픈소스</b> · <a href="https://github.com/orioncactus/pretendard">Pretendard</a> · <a href="https://date.nager.at">Nager.Date</a> 공휴일 API</p>
-  <p style="margin-top:.3rem;">특수교육 국어 학습용 · 2027년 데이터 실제 한국 달력 기준</p>
+  <p style="margin-top:.3rem;">특수교육 국어 학습용 · 선택 연도 실제 한국 달력 기준 (공휴일 API)</p>
 </footer>
 
 <div class="toast" id="toast"></div>
 
 <script>
-/* ========== 2027 데이터 ========== */
-const YEAR = 2027;
-const DAYS_IN_MONTH = [31,28,31,30,31,30,31,31,30,31,30,31];
+/* ========== 데이터 ========== */
 const WEEK_KOR = ['일','월','화','수','목','금','토'];
-const JAN1_DOW = 5;  // 금요일
+const TODAY = new Date();
+let YEAR = 2027;
+
+function isLeap(y){ return (y%4===0 && y%100!==0) || (y%400===0); }
+function daysInMonth(y, m){
+  const arr = [31, isLeap(y)?29:28, 31,30,31,30,31,31,30,31,30,31];
+  return arr[m-1];
+}
+function jan1Dow(y){ return new Date(y, 0, 1).getDay(); }
 
 function dayOfWeek(month, day){
   let e = day - 1;
-  for (let i = 1; i < month; i++) e += DAYS_IN_MONTH[i-1];
-  return (JAN1_DOW + e) % 7;
+  for (let i = 1; i < month; i++) e += daysInMonth(YEAR, i);
+  return (jan1Dow(YEAR) + e) % 7;
 }
 
-let HOLIDAYS = [
-  {m:1,  d:1,  name:'새해 첫날', sub:false},
-  {m:2,  d:6,  name:'설날',      sub:false},
-  {m:2,  d:8,  name:'대체 휴일', sub:true},
-  {m:3,  d:1,  name:'3·1절',     sub:false},
-  {m:5,  d:5,  name:'어린이날',  sub:false},
-  {m:5,  d:13, name:'부처님 오신 날', sub:false},
-  {m:6,  d:6,  name:'현충일',    sub:false},
-  {m:8,  d:15, name:'광복절',    sub:false},
-  {m:8,  d:16, name:'대체 휴일', sub:true},
-  {m:9,  d:14, name:'추석 연휴', sub:false},
-  {m:9,  d:15, name:'추석',      sub:false},
-  {m:9,  d:16, name:'추석 연휴', sub:false},
-  {m:10, d:3,  name:'개천절',    sub:false},
-  {m:10, d:4,  name:'대체 휴일', sub:true},
-  {m:10, d:9,  name:'한글날',    sub:false},
-  {m:10, d:11, name:'대체 휴일', sub:true},
-  {m:12, d:25, name:'크리스마스', sub:false},
-];
+/* 2027년 로컬 폴백 (API 실패 대비) */
+const HOLIDAYS_FALLBACK = {
+  2027: [
+    {m:1,  d:1,  name:'새해 첫날', sub:false},
+    {m:2,  d:6,  name:'설날',      sub:false},
+    {m:2,  d:8,  name:'대체 휴일', sub:true},
+    {m:3,  d:1,  name:'3·1절',     sub:false},
+    {m:5,  d:5,  name:'어린이날',  sub:false},
+    {m:5,  d:13, name:'부처님 오신 날', sub:false},
+    {m:6,  d:6,  name:'현충일',    sub:false},
+    {m:8,  d:15, name:'광복절',    sub:false},
+    {m:8,  d:16, name:'대체 휴일', sub:true},
+    {m:9,  d:14, name:'추석 연휴', sub:false},
+    {m:9,  d:15, name:'추석',      sub:false},
+    {m:9,  d:16, name:'추석 연휴', sub:false},
+    {m:10, d:3,  name:'개천절',    sub:false},
+    {m:10, d:4,  name:'대체 휴일', sub:true},
+    {m:10, d:9,  name:'한글날',    sub:false},
+    {m:10, d:11, name:'대체 휴일', sub:true},
+    {m:12, d:25, name:'크리스마스', sub:false},
+  ],
+};
+let HOLIDAYS = (HOLIDAYS_FALLBACK[YEAR] || []).slice();
 function getHoliday(m, d){ return HOLIDAYS.find(h => h.m===m && h.d===d); }
 
 const $ = (s, r)=>(r||document).querySelector(s);
@@ -546,7 +577,7 @@ const $$ = (s, r)=>Array.from((r||document).querySelectorAll(s));
 
 /* ========== 오늘 ========== */
 function renderToday(){
-  const now = new Date();
+  const now = TODAY;
   const y = now.getFullYear();
   const mo = now.getMonth()+1;
   const d = now.getDate();
@@ -557,24 +588,28 @@ function renderToday(){
   const diff = Math.floor((now - start)/(1000*60*60*24)) + 1;
   $('#hero-day-no').textContent = diff;
 
-  const target = new Date(2027, 0, 1);
-  const dday = Math.ceil((target - now)/(1000*60*60*24));
-  if (dday > 0) $('#hero-dday').textContent = `D−${dday}`;
-  else if (dday === 0) $('#hero-dday').textContent = `D-Day 🎉`;
-  else $('#hero-dday').textContent = `${Math.abs(dday)}일째`;
-
   $('#tm-mo').textContent = `${mo}월`;
   $('#tm-d').textContent = d;
   $('#tm-wk').textContent = `${dow}요일`;
 }
+function renderYearDiff(){
+  const now = TODAY;
+  $('#hero-dday-year').textContent = YEAR;
+  const target = new Date(YEAR, 0, 1);
+  const dday = Math.ceil((target - now)/(1000*60*60*24));
+  const el = $('#hero-dday');
+  if (dday > 0) el.textContent = `D−${dday}`;
+  else if (dday === 0) el.textContent = `D-Day 🎉`;
+  else el.textContent = `${Math.abs(dday)}일째`;
+}
 renderToday();
 
-/* ========== 2027 12개월 그리드 ========== */
+/* ========== 12개월 그리드 ========== */
 function buildMonthHTML(month){
-  const dim = DAYS_IN_MONTH[month-1];
+  const dim = daysInMonth(YEAR, month);
   const firstDow = dayOfWeek(month, 1);
-  const todayIsThisMonth = (new Date()).getFullYear() === 2027 && (new Date()).getMonth()+1 === month;
-  const todayD = todayIsThisMonth ? (new Date()).getDate() : -1;
+  const todayIsThisMonth = TODAY.getFullYear() === YEAR && TODAY.getMonth()+1 === month;
+  const todayD = todayIsThisMonth ? TODAY.getDate() : -1;
 
   const cells = [];
   for (let i = 0; i < firstDow; i++) cells.push({d:null});
@@ -614,11 +649,29 @@ function renderYearGrid(){
   }
   $('#year-grid').innerHTML = html;
 }
-renderYearGrid();
+function renderYearLabels(){
+  const janDow = jan1Dow(YEAR);
+  const total = isLeap(YEAR) ? 366 : 365;
+  const leapLbl = isLeap(YEAR) ? '윤년' : '평년';
+  $('#brand-year').textContent = YEAR;
+  $('#cal-title').textContent = YEAR;
+  $('#cal-sub').textContent = `1월 1일 ${WEEK_KOR[janDow]}요일 시작 · ${leapLbl} ${total}일`;
+  $('#hol-title').textContent = YEAR;
+  $('#calc-year').textContent = YEAR;
+  const inp = $('#y-in');
+  if (inp && String(inp.value) !== String(YEAR)) inp.value = YEAR;
+  document.title = `📅 달력 배우기 — ${YEAR}년`;
+}
 
 /* ========== 공휴일 리스트 ========== */
 function renderHolidays(){
   $('#hol-count').textContent = HOLIDAYS.length;
+  if (HOLIDAYS.length === 0){
+    $('#hol-list').innerHTML = `<div class="hol-card" style="border-left-color:var(--muted); grid-column:1/-1;">
+      <div class="body"><div class="name" style="color:var(--muted);">공휴일 데이터를 불러오는 중…</div>
+      <div class="tag">네트워크가 필요합니다</div></div></div>`;
+    return;
+  }
   $('#hol-list').innerHTML = HOLIDAYS.map(h => {
     const dow = WEEK_KOR[dayOfWeek(h.m, h.d)];
     const sub = h.sub ? 'sub' : '';
@@ -636,7 +689,6 @@ function renderHolidays(){
     </div>`;
   }).join('');
 }
-renderHolidays();
 
 /* ========== 글자 크기 ========== */
 let scale = 1;
@@ -657,23 +709,29 @@ $$('[data-scale]').forEach(b => b.addEventListener('click', ()=>{
 }));
 
 /* ========== 공휴일 API ========== */
+let fetchSeq = 0;
 async function fetchHolidays(){
+  const myYear = YEAR;
+  const mySeq = ++fetchSeq;
   const chip = $('#api-chip');
   const txt = $('#api-txt');
+  chip.classList.remove('err');
+  txt.textContent = `공휴일 API 로딩… (${myYear})`;
   try{
-    // 24h 캐시
-    const cached = JSON.parse(localStorage.getItem('cal_hol_2027') || 'null');
+    const cacheKey = `cal_hol_${myYear}`;
+    const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null');
     if (cached && cached.ts && (Date.now()-cached.ts < 24*3600*1000) && Array.isArray(cached.data)){
-      applyAPI(cached.data);
-      txt.textContent = `API 캐시 · ${cached.data.length}개`;
+      if (mySeq !== fetchSeq || YEAR !== myYear) return;
+      applyAPI(cached.data, myYear);
+      txt.textContent = `API 캐시 · ${myYear} · ${cached.data.length}개`;
       return;
     }
     const controller = new AbortController();
     setTimeout(()=> controller.abort(), 7000);
-    const res = await fetch('https://date.nager.at/api/v3/PublicHolidays/2027/KR', { signal: controller.signal });
+    const res = await fetch(`https://date.nager.at/api/v3/PublicHolidays/${myYear}/KR`, { signal: controller.signal });
     if (!res.ok) throw 0;
     const raw = await res.json();
-    if (!Array.isArray(raw) || !raw.length) throw 0;
+    if (!Array.isArray(raw)) throw 0;
     const data = raw.map(h => {
       const [, m, d] = h.date.split('-').map(s => parseInt(s,10));
       const nm = (h.localName || h.name || '')
@@ -682,22 +740,27 @@ async function fetchHolidays(){
         .replace(/^1월 1일$/,'새해 첫날');
       return { m, d, name: nm, sub: /대체/.test(nm) };
     });
-    applyAPI(data);
-    try{ localStorage.setItem('cal_hol_2027', JSON.stringify({ts:Date.now(), data})); }catch(e){}
-    txt.textContent = `API 연동 ✓ · ${data.length}개`;
+    if (mySeq !== fetchSeq || YEAR !== myYear) return;
+    applyAPI(data, myYear);
+    try{ localStorage.setItem(cacheKey, JSON.stringify({ts:Date.now(), data})); }catch(e){}
+    txt.textContent = `API 연동 ✓ · ${myYear} · ${data.length}개`;
   }catch(e){
+    if (mySeq !== fetchSeq || YEAR !== myYear) return;
     chip.classList.add('err');
-    txt.textContent = '로컬 데이터 사용';
+    const localCount = HOLIDAYS.length;
+    txt.textContent = localCount ? `로컬 데이터 · ${myYear}` : `공휴일 데이터 없음 (${myYear})`;
   }
 }
-function applyAPI(apiHols){
+function applyAPI(apiHols, forYear){
+  if (forYear !== YEAR) return;
   const seen = new Set();
   const merged = [];
   apiHols.forEach(h => {
     const k = h.m*100+h.d;
     if (!seen.has(k)){ seen.add(k); merged.push(h); }
   });
-  HOLIDAYS.forEach(h => {
+  const fallback = HOLIDAYS_FALLBACK[forYear] || [];
+  fallback.forEach(h => {
     const k = h.m*100+h.d;
     if (!seen.has(k)){ seen.add(k); merged.push(h); }
   });
@@ -706,7 +769,6 @@ function applyAPI(apiHols){
   renderYearGrid();
   renderHolidays();
 }
-setTimeout(fetchHolidays, 300);
 
 /* ========== 계산기 ========== */
 function calc(){
@@ -714,33 +776,27 @@ function calc(){
   const d = parseInt($('#cd').value, 10);
   const n = parseInt($('#cn').value, 10);
   if (isNaN(m)||m<1||m>12){ toast('월은 1~12'); return; }
-  const dim = DAYS_IN_MONTH[m-1];
+  const dim = daysInMonth(YEAR, m);
   if (isNaN(d)||d<1||d>dim){ toast(`${m}월은 ${dim}일까지`); return; }
   if (isNaN(n)){ toast('숫자를 입력하세요'); return; }
 
   let idx = 0;
-  for (let i = 1; i < m; i++) idx += DAYS_IN_MONTH[i-1];
+  for (let i = 1; i < m; i++) idx += daysInMonth(YEAR, i);
   idx += (d - 1) + n;
 
   let rY = YEAR;
-  while (idx < 0){ rY--; const lp = ((rY%4===0&&rY%100!==0)||(rY%400===0)); idx += lp?366:365; }
+  while (idx < 0){ rY--; idx += isLeap(rY)?366:365; }
   while (true){
-    const lp = ((rY%4===0&&rY%100!==0)||(rY%400===0));
-    const t = lp?366:365;
+    const t = isLeap(rY)?366:365;
     if (idx < t) break;
     idx -= t; rY++;
   }
-  const lp = ((rY%4===0&&rY%100!==0)||(rY%400===0));
-  const arr = [31,(lp?29:28),31,30,31,30,31,31,30,31,30,31];
   let rM = 1, rem = idx;
-  while (rem >= arr[rM-1]){ rem -= arr[rM-1]; rM++; }
+  while (rem >= daysInMonth(rY, rM)){ rem -= daysInMonth(rY, rM); rM++; }
   const rD = rem + 1;
 
-  let el = rD - 1;
-  for (let i = 1; i < rM; i++) el += arr[i-1];
-  if (rY > YEAR) for (let y = YEAR; y < rY; y++){ const l = ((y%4===0&&y%100!==0)||(y%400===0)); el += l?366:365; }
-  else if (rY < YEAR) for (let y = rY; y < YEAR; y++){ const l = ((y%4===0&&y%100!==0)||(y%400===0)); el -= l?366:365; }
-  const dow = ((JAN1_DOW + el) % 7 + 7) % 7;
+  const rDate = new Date(rY, rM-1, rD);
+  const dow = rDate.getDay();
   const dowStr = WEEK_KOR[dow];
   const sdow = WEEK_KOR[dayOfWeek(m,d)];
   const nAbs = Math.abs(n);
@@ -755,6 +811,47 @@ $('#calc-go').addEventListener('click', calc);
 $$('.quick-btn').forEach(b => b.addEventListener('click', ()=>{
   $('#cn').value = b.dataset.quick; calc();
 }));
+
+/* ========== 연도 변경 ========== */
+function setYear(y, opts){
+  y = parseInt(y, 10);
+  if (isNaN(y) || y < 1900 || y > 2100){ toast('1900~2100년 사이로'); return; }
+  if (y === YEAR && !(opts && opts.force)) return;
+  YEAR = y;
+  try{ localStorage.setItem('cal_year', String(y)); }catch(e){}
+  HOLIDAYS = (HOLIDAYS_FALLBACK[y] || []).slice();
+  renderYearLabels();
+  renderYearDiff();
+  renderYearGrid();
+  renderHolidays();
+  $('#calc-out').style.display = 'none';
+  fetchHolidays();
+  if (opts && opts.scroll) $('#year-grid').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+/* 저장된 연도 복원 */
+try{
+  const saved = parseInt(localStorage.getItem('cal_year'), 10);
+  if (!isNaN(saved) && saved >= 1900 && saved <= 2100 && saved !== YEAR){
+    YEAR = saved;
+    HOLIDAYS = (HOLIDAYS_FALLBACK[YEAR] || []).slice();
+  }
+}catch(e){}
+
+$('#y-in').addEventListener('change', (e)=>{ setYear(e.target.value); });
+$('#y-in').addEventListener('keydown', (e)=>{ if (e.key === 'Enter') setYear(e.target.value); });
+$$('[data-year]').forEach(b => b.addEventListener('click', ()=>{
+  const delta = parseInt(b.dataset.year, 10);
+  setYear(YEAR + delta, {scroll:true});
+}));
+$('#y-today').addEventListener('click', ()=>{ setYear(TODAY.getFullYear(), {scroll:true}); });
+
+/* 초기 렌더 */
+renderYearLabels();
+renderYearDiff();
+renderYearGrid();
+renderHolidays();
+setTimeout(fetchHolidays, 300);
 
 /* ========== 토스트 ========== */
 let tt = null;
