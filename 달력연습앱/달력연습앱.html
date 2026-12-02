@@ -380,6 +380,118 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
 @media (prefers-reduced-motion: reduce){
   *{animation-duration:.01ms !important; transition-duration:.01ms !important;}
 }
+
+/* ────── 퀴즈 ────── */
+.quiz{
+  background:var(--paper);
+  border-radius:var(--radius);
+  padding:1.8rem;
+  box-shadow:var(--shadow);
+}
+.quiz-head{
+  display:flex; justify-content:space-between; align-items:center;
+  margin-bottom:1.2rem; gap:1rem; flex-wrap:wrap;
+}
+.quiz-prog{
+  display:flex; align-items:center; gap:.7rem;
+  flex:1; min-width:150px;
+  font-size:.9rem; font-weight:800; color:var(--muted);
+}
+.quiz-bar{
+  flex:1; height:.5rem; background:var(--soft);
+  border-radius:1rem; overflow:hidden; min-width:80px;
+}
+.quiz-bar-in{
+  height:100%;
+  background:linear-gradient(90deg, var(--accent), #8B7FFF);
+  width:10%; transition:width .4s; border-radius:1rem;
+}
+.quiz-score{
+  background:var(--accent-soft); color:var(--accent-ink);
+  padding:.4rem .9rem; border-radius:.7rem;
+  font-size:.9rem; font-weight:800; white-space:nowrap;
+}
+.q-card{display:none;}
+.q-card.active{display:block;}
+.q-num{
+  font-size:.78rem; font-weight:800; color:var(--accent-ink);
+  letter-spacing:.08em; margin-bottom:.5rem; text-transform:uppercase;
+}
+.q-prompt{
+  font-size:1.2rem; font-weight:800;
+  margin-bottom:1.2rem; line-height:1.5;
+  color:var(--ink); letter-spacing:-.015em;
+}
+.q-prompt b{color:var(--accent-ink);}
+.q-opts{display:grid; grid-template-columns:repeat(2, 1fr); gap:.6rem; margin-bottom:1rem;}
+@media (max-width:520px){ .q-opts{grid-template-columns:1fr;} }
+.q-opt{
+  background:var(--soft); border:2px solid transparent;
+  border-radius:.9rem; padding:.9rem 1rem;
+  font-size:.98rem; font-weight:800; color:var(--ink);
+  text-align:left; font-family:inherit;
+  display:flex; align-items:center; gap:.7rem;
+  transition:border-color .18s, background .18s, transform .12s, color .18s;
+  cursor:pointer;
+}
+.q-opt:not(.locked):hover{
+  border-color:var(--accent); background:var(--accent-soft); color:var(--accent-ink);
+  transform:translateY(-1px);
+}
+.q-opt:not(.locked):active{transform:scale(.99);}
+.q-opt .q-letter{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:1.8rem; height:1.8rem; border-radius:50%;
+  background:var(--paper); color:var(--muted);
+  font-size:.82rem; font-weight:900;
+  flex-shrink:0; box-shadow:var(--shadow-sm);
+}
+.q-opt .q-txt{flex:1;}
+.q-opt.correct{
+  border-color:var(--ok); background:#E6F7F0; color:#065F3C;
+}
+.q-opt.correct .q-letter{background:var(--ok); color:#fff;}
+.q-opt.wrong{
+  border-color:var(--sun); background:var(--sun-soft); color:var(--sun);
+}
+.q-opt.wrong .q-letter{background:var(--sun); color:#fff;}
+.q-opt.locked{cursor:default;}
+.q-fb{
+  border-radius:.9rem;
+  padding:.9rem 1.1rem; margin-bottom:1rem;
+  display:none; border-left:4px solid var(--muted);
+  background:var(--soft);
+}
+.q-fb.show{display:block;}
+.q-fb.ok{background:#E6F7F0; border-left-color:var(--ok);}
+.q-fb.ng{background:var(--sun-soft); border-left-color:var(--sun);}
+.q-fb-head{font-size:.95rem; font-weight:900; margin-bottom:.25rem; color:var(--ink);}
+.q-fb.ok .q-fb-head{color:#065F3C;}
+.q-fb.ng .q-fb-head{color:#8A1A1E;}
+.q-fb-exp{font-size:.88rem; font-weight:600; line-height:1.55; color:var(--ink);}
+
+.quiz-nav{display:flex; gap:.7rem;}
+.quiz-nav .btn{flex:1;}
+.btn-ghost{
+  background:var(--soft); color:var(--muted); box-shadow:none;
+}
+.btn-ghost:hover{background:var(--accent-soft); color:var(--accent-ink); box-shadow:none;}
+.btn:disabled{opacity:.4; cursor:not-allowed; transform:none; box-shadow:none;}
+.btn:disabled:hover{background:var(--accent); box-shadow:none;}
+.btn-ghost:disabled:hover{background:var(--soft); color:var(--muted);}
+
+.quiz-result{
+  text-align:center; padding:1.2rem .5rem .5rem;
+}
+.qr-em{font-size:3.8rem; line-height:1; margin-bottom:.5rem;}
+.qr-ttl{font-size:1.4rem; font-weight:900; margin-bottom:.4rem; color:var(--ink); letter-spacing:-.025em;}
+.qr-sc{
+  font-size:2.8rem; font-weight:900; color:var(--accent-ink);
+  margin:.3rem 0 .4rem; font-variant-numeric:tabular-nums; letter-spacing:-.04em;
+}
+.qr-sc .u{font-size:1.4rem; color:var(--muted); margin-left:.15rem;}
+.qr-sub{color:var(--muted); font-size:.95rem; margin-bottom:1.2rem;}
+.quiz-result .btn{max-width:280px; margin:0 auto; display:block;}
 </style>
 </head>
 <body>
@@ -515,6 +627,33 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
         <div class="l">📅 결과</div>
         <div class="big" id="calc-ans">—</div>
         <div class="s" id="calc-sub">—</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ────── 5. 퀴즈 ────── -->
+  <section class="sec">
+    <h2 class="sec-title"><span class="em">🎯</span>달력 퀴즈</h2>
+    <p class="sec-sub">10문제 — 틀려도 괜찮아요. 바로 해설이 나오고, 위쪽 달력을 보면서 풀어도 돼요.</p>
+    <div class="quiz">
+      <div class="quiz-head">
+        <div class="quiz-prog">
+          <span>문제 <span id="q-cur">1</span>/<span id="q-tot">10</span></span>
+          <div class="quiz-bar"><div class="quiz-bar-in" id="q-bar"></div></div>
+        </div>
+        <div class="quiz-score">🏆 <span id="q-score">0</span>점</div>
+      </div>
+      <div class="quiz-body" id="q-body"></div>
+      <div class="quiz-nav" id="q-nav">
+        <button class="btn btn-ghost" id="q-prev" disabled>◀ 이전</button>
+        <button class="btn" id="q-next" disabled>다음 →</button>
+      </div>
+      <div class="quiz-result" id="q-result" style="display:none;">
+        <div class="qr-em" id="qr-em">🎉</div>
+        <div class="qr-ttl" id="qr-ttl">모두 풀었어요!</div>
+        <div class="qr-sc"><span id="qr-sc">0</span><span class="u">/10</span></div>
+        <div class="qr-sub" id="qr-sub">정말 잘했어요!</div>
+        <button class="btn" id="q-retry">새 문제로 다시 풀기 🔄</button>
       </div>
     </div>
   </section>
@@ -860,6 +999,291 @@ function toast(m){
   el.textContent = m; el.classList.add('show');
   clearTimeout(tt); tt = setTimeout(()=>el.classList.remove('show'), 1800);
 }
+
+/* ========== 퀴즈 ========== */
+const WEEKDAYS = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];
+const QUIZ_NAMES = ['하은','주은','채원','예은'];
+const QUIZ_NAME = QUIZ_NAMES[Math.floor(Math.random()*QUIZ_NAMES.length)];
+
+function _shuffle(a){
+  for (let i = a.length-1; i > 0; i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function _pickN(arr, n){
+  const a = arr.slice(); const out = [];
+  while (out.length < n && a.length){
+    out.push(a.splice(Math.floor(Math.random()*a.length), 1)[0]);
+  }
+  return out;
+}
+function _choices(correct, wrongPool, n){
+  const unique = [...new Set(wrongPool.filter(w => w !== correct))];
+  const wrongs = _pickN(unique, n - 1);
+  return _shuffle([correct, ...wrongs]);
+}
+function _sname(n){
+  const inp = document.querySelector(`#name-editor input[data-original="${n}"]`);
+  const cur = inp ? inp.value : n;
+  const changed = cur !== n;
+  return `<span class="sn${changed?' changed':''}" data-original="${n}">${cur}</span>`;
+}
+function _addDaysY(baseM, baseD, delta){
+  let idx = 0;
+  for (let i = 1; i < baseM; i++) idx += daysInMonth(YEAR, i);
+  idx += (baseD - 1) + delta;
+  let rY = YEAR;
+  while (idx < 0){ rY--; idx += isLeap(rY) ? 366 : 365; }
+  while (true){
+    const t = isLeap(rY) ? 366 : 365;
+    if (idx < t) break;
+    idx -= t; rY++;
+  }
+  let rM = 1, rem = idx;
+  while (rem >= daysInMonth(rY, rM)){ rem -= daysInMonth(rY, rM); rM++; }
+  return { y: rY, m: rM, d: rem + 1 };
+}
+
+function buildQuestions(){
+  const fixed = [
+    {p:'1년은 몇 개월인가요?', opts:['10개월','11개월','12개월','13개월'], ans:'12개월', exp:'1년은 1월부터 12월까지 모두 12달이에요.'},
+    {p:'1주일은 며칠인가요?', opts:['5일','6일','7일','8일'], ans:'7일', exp:'월·화·수·목·금·토·일 — 7일이 모여 한 주예요.'},
+    {p:'하루(1일)는 몇 시간인가요?', opts:['12시간','18시간','24시간','30시간'], ans:'24시간', exp:'해가 뜨고 다시 뜰 때까지, 하루는 24시간이에요.'},
+    {p:'1시간은 몇 분인가요?', opts:['30분','45분','60분','100분'], ans:'60분', exp:'시계의 분침이 한 바퀴 도는 시간 = 60분 = 1시간.'},
+    {p:'1년(365일)은 약 몇 주인가요?', opts:['약 12주','약 30주','약 52주','약 100주'], ans:'약 52주', exp:'365 ÷ 7 ≈ 52.1 → 1년은 약 52주예요.'},
+    {p:'한 주에서 "주말"은 며칠인가요?', opts:['1일 (일요일만)','2일 (토·일)','3일 (금·토·일)','5일 (평일)'], ans:'2일 (토·일)', exp:'토요일과 일요일 2일을 주말이라고 해요. 월~금은 평일.'},
+    {p:'2월은 보통(평년) 며칠까지 있나요?', opts:['28일','29일','30일','31일'], ans:'28일', exp:'2월은 평년 28일, 윤년 29일. 달 중 유일하게 길이가 바뀌어요.'},
+    {p:'윤년(2월이 29일인 해)은 몇 년에 한 번씩 오나요?', opts:['매년','2년마다','4년마다','10년마다'], ans:'4년마다', exp:'보통 4년에 한 번. (100으로 나누어떨어지면 평년, 400으로는 다시 윤년)'},
+    {p:'공휴일이 토·일과 겹쳤을 때, 다음 평일을 쉬는 날을 뭐라고 하나요?', opts:['연휴','대체 휴일','임시 공휴일','주말'], ans:'대체 휴일', exp:'공휴일이 주말에 겹치면 다음 평일을 "대체 휴일"로 쉬어요.'},
+    {p:'1년 중 31일까지 있는 달(큰달)은 몇 개인가요?', opts:['5개','6개','7개','8개'], ans:'7개', exp:'1·3·5·7·8·10·12월 — 모두 7개.'},
+    {p:'사계절의 순서로 맞는 것은?', opts:['봄→여름→가을→겨울','봄→가을→여름→겨울','겨울→가을→여름→봄','여름→봄→겨울→가을'], ans:'봄→여름→가을→겨울', exp:'1년은 봄·여름·가을·겨울 네 계절이 차례로 돌아와요.'},
+    {p:'우리나라 "한글날"은 몇 월 며칠인가요?', opts:['10월 3일','10월 9일','11월 9일','9월 10일'], ans:'10월 9일', exp:'10월 9일 한글날 — 세종대왕이 훈민정음을 반포한 것을 기념해요.'},
+    {p:'우리나라 "어린이날"은 몇 월 며칠인가요?', opts:['5월 5일','5월 8일','6월 1일','4월 5일'], ans:'5월 5일', exp:'5월 5일 어린이날. 어린이를 위한 공휴일이에요.'},
+  ];
+  _shuffle(fixed);
+  const fixedSelected = fixed.slice(0, 5);
+
+  const generated = [];
+
+  // 월 일수
+  const monthDaysMap = {1:31,2:28,3:31,4:30,5:31,6:30,7:31,8:31,9:30,10:31,11:30,12:31};
+  const mList = [1,3,4,5,6,7,8,9,10,11,12];
+  const mdM = mList[Math.floor(Math.random()*mList.length)];
+  generated.push({
+    p: `${mdM}월은 며칠까지 있나요?`,
+    opts: _choices(`${monthDaysMap[mdM]}일`, ['28일','30일','31일'], 3),
+    ans: `${monthDaysMap[mdM]}일`,
+    exp: `${mdM}월은 ${monthDaysMap[mdM]}일까지 있어요. 2·4·6·9·11월은 짧고, 나머지는 31일이에요.`
+  });
+
+  // 윤년
+  const yrs = [2024,2026,2027,2028,2029,2030,2031,2032,2100,2000];
+  const yrP = yrs[Math.floor(Math.random()*yrs.length)];
+  generated.push({
+    p: `${yrP}년은 윤년(2월 29일)인가요, 평년(2월 28일)인가요?`,
+    opts: ['윤년 (2월 29일)','평년 (2월 28일)'],
+    ans: isLeap(yrP) ? '윤년 (2월 29일)' : '평년 (2월 28일)',
+    exp: isLeap(yrP)
+      ? `${yrP}년은 4로 나누어떨어지는 윤년이에요. 2월이 29일까지 있어요.`
+      : `${yrP}년은 4로 나누어떨어지지 않아 평년이에요. 2월이 28일까지.`
+  });
+
+  // 요일 계산
+  const rM = 1 + Math.floor(Math.random()*12);
+  const rDim = daysInMonth(YEAR, rM);
+  const rD = 1 + Math.floor(Math.random()*rDim);
+  const rDow = dayOfWeek(rM, rD);
+  generated.push({
+    p: `${YEAR}년 <b>${rM}월 ${rD}일</b>은 무슨 요일인가요?`,
+    opts: _choices(WEEKDAYS[rDow], WEEKDAYS, 4),
+    ans: WEEKDAYS[rDow],
+    exp: `위쪽 달력에서 ${YEAR}년 ${rM}월 ${rD}일을 찾으면 ${WEEKDAYS[rDow]}이에요. (${YEAR}년 1월 1일은 ${WEEKDAYS[jan1Dow(YEAR)]})`
+  });
+
+  // 공휴일 날짜 맞히기
+  const holCands = HOLIDAYS.filter(h => !h.sub && !/연휴/.test(h.name));
+  if (holCands.length){
+    const hp = holCands[Math.floor(Math.random()*holCands.length)];
+    const correctLabel = `${hp.m}월 ${hp.d}일`;
+    const wrongDates = new Set();
+    let tries = 0;
+    while (wrongDates.size < 6 && tries++ < 50){
+      const m = 1 + Math.floor(Math.random()*12);
+      const d = 1 + Math.floor(Math.random()*daysInMonth(YEAR, m));
+      const lbl = `${m}월 ${d}일`;
+      if (lbl !== correctLabel) wrongDates.add(lbl);
+    }
+    generated.push({
+      p: `${YEAR}년 "<b>${hp.name}</b>"은 몇 월 며칠인가요?`,
+      opts: _choices(correctLabel, [...wrongDates], 4),
+      ans: correctLabel,
+      exp: `${hp.name}은 ${hp.m}월 ${hp.d}일이에요. ${YEAR}년에는 ${WEEKDAYS[dayOfWeek(hp.m, hp.d)]}.`
+    });
+  }
+
+  // 공휴일 요일
+  if (holCands.length){
+    const hp2 = holCands[Math.floor(Math.random()*holCands.length)];
+    const dw = dayOfWeek(hp2.m, hp2.d);
+    generated.push({
+      p: `${YEAR}년 ${hp2.m}월 ${hp2.d}일 "<b>${hp2.name}</b>"은 무슨 요일인가요?`,
+      opts: _choices(WEEKDAYS[dw], WEEKDAYS, 4),
+      ans: WEEKDAYS[dw],
+      exp: `${YEAR}년 ${hp2.m}월 ${hp2.d}일은 ${WEEKDAYS[dw]}. 위 달력에서 찾아 확인해 보세요.`
+    });
+  }
+
+  // 날짜 더하기 (이름 활용)
+  const sM2 = 1 + Math.floor(Math.random()*11);
+  const sDim = daysInMonth(YEAR, sM2);
+  const sD2 = 1 + Math.floor(Math.random()*Math.max(1, sDim-5));
+  const add = [3,5,7,10,14][Math.floor(Math.random()*5)];
+  const resD = _addDaysY(sM2, sD2, add);
+  const correctDT = `${resD.m}월 ${resD.d}일`;
+  const wPoolA = new Set();
+  wPoolA.add(`${sM2}월 ${sD2+add}일`);
+  wPoolA.add(`${resD.m}월 ${resD.d+1}일`);
+  wPoolA.add(`${resD.m}월 ${Math.max(1,resD.d-1)}일`);
+  wPoolA.add(`${sM2}월 ${sD2}일`);
+  wPoolA.delete(correctDT);
+  generated.push({
+    p: `${_sname(QUIZ_NAME)}이는 ${YEAR}년 ${sM2}월 ${sD2}일에 약속이 있어요. 그로부터 <b>${add}일 뒤</b>는 몇 월 며칠인가요?`,
+    opts: _choices(correctDT, [...wPoolA], 4),
+    ans: correctDT,
+    exp: `${sM2}월 ${sD2}일에서 ${add}일 뒤 → ${correctDT}. 한 달의 마지막 날을 지나면 다음 달 1일로 넘어가요.`
+  });
+
+  // 날짜 빼기
+  const sM3 = 2 + Math.floor(Math.random()*10);
+  const sDim3 = daysInMonth(YEAR, sM3);
+  const sD3 = 10 + Math.floor(Math.random()*Math.max(1, Math.min(15, sDim3-10)));
+  const sub = [3,5,7,10][Math.floor(Math.random()*4)];
+  const subRes = _addDaysY(sM3, sD3, -sub);
+  const subLabel = `${subRes.m}월 ${subRes.d}일`;
+  const wPoolS = new Set();
+  wPoolS.add(`${sM3}월 ${Math.max(1, sD3-sub)}일`);
+  wPoolS.add(`${subRes.m}월 ${subRes.d+1}일`);
+  wPoolS.add(`${subRes.m}월 ${Math.max(1, subRes.d-1)}일`);
+  wPoolS.add(`${sM3}월 ${sD3+sub}일`);
+  wPoolS.delete(subLabel);
+  generated.push({
+    p: `오늘이 ${YEAR}년 ${sM3}월 ${sD3}일이라면, <b>${sub}일 전</b>은 몇 월 며칠이었나요?`,
+    opts: _choices(subLabel, [...wPoolS], 4),
+    ans: subLabel,
+    exp: `${sM3}월 ${sD3}일에서 ${sub}일 거슬러 올라가면 ${subLabel}이에요.`
+  });
+
+  _shuffle(generated);
+  const combined = [...fixedSelected, ...generated].slice(0, 10);
+  return _shuffle(combined);
+}
+
+let QUIZ = [];
+let qIdx = 0;
+let qAnswers = [];
+let qScore = 0;
+
+function renderQuiz(){
+  QUIZ = buildQuestions();
+  qAnswers = new Array(QUIZ.length).fill(null);
+  qIdx = 0;
+  qScore = 0;
+  $('#q-tot').textContent = QUIZ.length;
+  $('#q-score').textContent = '0';
+  $('#q-result').style.display = 'none';
+  $('#q-body').style.display = '';
+  $('#q-nav').style.display = '';
+  const body = $('#q-body');
+  body.innerHTML = QUIZ.map((q, i) => `
+    <div class="q-card${i===0?' active':''}" data-idx="${i}">
+      <div class="q-num">문제 ${i+1}</div>
+      <div class="q-prompt">${q.p}</div>
+      <div class="q-opts">
+        ${q.opts.map((opt, j) => `
+          <button type="button" class="q-opt" data-opt="${String(opt).replace(/"/g,'&quot;')}">
+            <span class="q-letter">${String.fromCharCode(65+j)}</span>
+            <span class="q-txt">${opt}</span>
+          </button>
+        `).join('')}
+      </div>
+      <div class="q-fb">
+        <div class="q-fb-head"></div>
+        <div class="q-fb-exp"></div>
+      </div>
+    </div>
+  `).join('');
+  body.querySelectorAll('.q-opt').forEach(b => b.addEventListener('click', onQOpt));
+  updateQuizUI();
+}
+
+function onQOpt(e){
+  const btn = e.currentTarget;
+  const card = btn.closest('.q-card');
+  if (card.classList.contains('answered')) return;
+  const idx = parseInt(card.dataset.idx, 10);
+  const q = QUIZ[idx];
+  const chosen = btn.dataset.opt;
+  const correct = (chosen === q.ans);
+  qAnswers[idx] = correct;
+  card.classList.add('answered');
+  card.querySelectorAll('.q-opt').forEach(b => {
+    b.classList.add('locked');
+    if (b.dataset.opt === q.ans) b.classList.add('correct');
+    else if (b === btn) b.classList.add('wrong');
+  });
+  const fb = card.querySelector('.q-fb');
+  fb.classList.add('show', correct ? 'ok' : 'ng');
+  fb.querySelector('.q-fb-head').textContent = correct ? '정답! ✓' : `아쉬워요 — 정답은 "${q.ans}"`;
+  fb.querySelector('.q-fb-exp').textContent = q.exp;
+  if (correct){ qScore++; $('#q-score').textContent = qScore; }
+  updateQuizUI();
+}
+
+function updateQuizUI(){
+  $('#q-cur').textContent = qIdx + 1;
+  $('#q-bar').style.width = (((qIdx+1) / QUIZ.length) * 100) + '%';
+  $$('.q-card').forEach(c => c.classList.remove('active'));
+  const cur = document.querySelector(`.q-card[data-idx="${qIdx}"]`);
+  if (cur) cur.classList.add('active');
+  $('#q-prev').disabled = qIdx === 0;
+  const answered = qAnswers[qIdx] !== null;
+  $('#q-next').disabled = !answered;
+  $('#q-next').textContent = (qIdx === QUIZ.length - 1) ? '결과 보기 🏆' : '다음 →';
+}
+
+$('#q-prev').addEventListener('click', () => {
+  if (qIdx > 0){ qIdx--; updateQuizUI(); }
+});
+$('#q-next').addEventListener('click', () => {
+  if (qIdx < QUIZ.length - 1){ qIdx++; updateQuizUI(); }
+  else showQuizResult();
+});
+$('#q-retry').addEventListener('click', () => {
+  renderQuiz();
+  document.querySelector('.quiz').scrollIntoView({behavior:'smooth', block:'start'});
+});
+
+function showQuizResult(){
+  $('#q-body').style.display = 'none';
+  $('#q-nav').style.display = 'none';
+  $('#q-result').style.display = 'block';
+  $('#qr-sc').textContent = qScore;
+  const total = QUIZ.length;
+  const pct = qScore / total;
+  let em, ttl, sub;
+  if (pct === 1){ em='🏆'; ttl='만점이에요! 대단해요!'; sub='달력 박사로 인정 👑'; }
+  else if (pct >= .8){ em='🎉'; ttl='정말 잘했어요!'; sub='거의 다 맞았어요. 멋져요!'; }
+  else if (pct >= .5){ em='😊'; ttl='잘했어요!'; sub='틀린 문제는 해설을 다시 읽어 보면 좋아요.'; }
+  else { em='💪'; ttl='다시 도전해 봐요!'; sub='달력과 함께 하나씩 세어 보면 쉬워져요.'; }
+  $('#qr-em').textContent = em;
+  $('#qr-ttl').textContent = ttl;
+  $('#qr-sub').textContent = sub;
+  document.querySelector('.quiz').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+renderQuiz();
 </script>
 
 
