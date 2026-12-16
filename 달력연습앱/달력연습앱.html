@@ -288,6 +288,8 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
 .month-card td.hol{background:var(--sun-soft); color:var(--sun); font-weight:900;}
 .month-card td.sub{background:var(--sub-soft); color:var(--sub); font-weight:900;}
 .month-card td.today{background:var(--accent); color:#fff !important; font-weight:900; box-shadow:0 2px 6px rgba(91,75,255,.4);}
+.month-card{cursor:pointer;}
+.month-card:hover h4 .num{background:var(--accent); color:#fff;}
 .month-card td.sel{
   outline:2.5px dashed var(--accent);
   outline-offset:-2px;
@@ -394,6 +396,109 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
 }
 .footer b{color:var(--ink); font-weight:800;}
 .footer a{color:var(--accent-ink); text-decoration:none; font-weight:700;}
+
+/* ────── 월 상세 모달 ────── */
+.cal-modal{
+  position:fixed; inset:0;
+  background:rgba(15,23,42,.55);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+  z-index:200;
+  display:none; align-items:center; justify-content:center;
+  padding:1.5rem;
+}
+.cal-modal.open{display:flex; animation:cal-fade .2s ease;}
+@keyframes cal-fade{from{opacity:0;}to{opacity:1;}}
+.cal-modal-card{
+  background:var(--paper);
+  border-radius:1.5rem;
+  width:100%; max-width:960px;
+  max-height:95vh; overflow-y:auto;
+  padding:1.8rem 1.8rem 1.4rem;
+  box-shadow:0 25px 60px rgba(0,0,0,.4);
+  animation:cal-pop .25s cubic-bezier(.2,1.1,.3,1);
+}
+@keyframes cal-pop{from{transform:scale(.94); opacity:0;}to{transform:scale(1); opacity:1;}}
+.cal-modal-head{
+  display:flex; align-items:center; gap:.6rem;
+  margin-bottom:1.2rem; flex-wrap:wrap;
+}
+.cal-modal-ttl{
+  font-size:1.7rem; font-weight:900;
+  letter-spacing:-.025em; color:var(--ink);
+  margin-right:auto;
+}
+.cal-modal-ttl .y{color:var(--muted); font-weight:700; font-size:1.2rem; margin-right:.3rem;}
+.cal-modal-nav, .cal-modal-close{
+  background:var(--soft); border:none;
+  width:2.6rem; height:2.6rem; border-radius:50%;
+  font-size:1.1rem; font-weight:900; cursor:pointer;
+  color:var(--muted); font-family:inherit;
+  display:inline-flex; align-items:center; justify-content:center;
+  transition:background .15s, color .15s, transform .12s;
+}
+.cal-modal-nav{background:var(--accent-soft); color:var(--accent-ink);}
+.cal-modal-nav:hover{background:var(--accent); color:#fff; transform:scale(1.06);}
+.cal-modal-close:hover{background:var(--sun-soft); color:var(--sun); transform:scale(1.06);}
+
+.cal-big table{width:100%; border-collapse:separate; border-spacing:.35rem;}
+.cal-big th, .cal-big td{
+  padding:0; text-align:center;
+  font-size:1.9rem; font-weight:800;
+  height:5rem; border-radius:.9rem;
+  font-variant-numeric:tabular-nums;
+  position:relative;
+}
+.cal-big th{
+  font-size:1rem; font-weight:800; color:var(--muted);
+  height:2.2rem;
+}
+.cal-big th.sun, .cal-big td.sun{color:var(--sun);}
+.cal-big th.sat, .cal-big td.sat{color:var(--sat);}
+.cal-big td.day{color:var(--ink); background:var(--soft);}
+.cal-big td.hol{background:var(--sun-soft); color:var(--sun); font-weight:900;}
+.cal-big td.sub{background:var(--sub-soft); color:var(--sub); font-weight:900;}
+.cal-big td.today{background:var(--accent); color:#fff !important; font-weight:900; box-shadow:0 4px 12px rgba(91,75,255,.45);}
+.cal-big td.sel{outline:3px dashed var(--accent); outline-offset:-3px; font-weight:900;}
+.cal-big td.today.sel{outline-color:#FFE066;}
+.cal-big td.day-pick{cursor:pointer; transition:transform .1s, box-shadow .15s;}
+.cal-big td.day-pick:hover{transform:scale(1.05); box-shadow:0 4px 10px rgba(15,23,42,.12);}
+.cal-big td .hol-name{
+  display:block;
+  font-size:.65rem; font-weight:700;
+  position:absolute; bottom:.3rem; left:.2rem; right:.2rem;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  opacity:.75; letter-spacing:-.02em;
+}
+.cal-big td.today .hol-name{color:#fff; opacity:.9;}
+
+.modal-hol-list{
+  margin-top:1.2rem;
+  padding-top:1rem; border-top:1px solid var(--line);
+  display:flex; flex-direction:column; gap:.5rem;
+}
+.modal-hol-list .sec-label{
+  font-size:.8rem; font-weight:800; color:var(--muted);
+  letter-spacing:.05em; margin-bottom:.3rem;
+}
+.modal-hol-item{
+  display:flex; align-items:center; gap:.7rem;
+  padding:.6rem .9rem; background:var(--sun-soft);
+  border-left:4px solid var(--sun);
+  border-radius:.7rem;
+}
+.modal-hol-item.sub{background:var(--sub-soft); border-left-color:var(--sub);}
+.modal-hol-item .d{font-size:1.1rem; font-weight:900; color:var(--sun); font-variant-numeric:tabular-nums; min-width:3.5rem;}
+.modal-hol-item.sub .d{color:var(--sub);}
+.modal-hol-item .n{font-size:1rem; font-weight:800; color:var(--ink);}
+
+@media (max-width:640px){
+  .cal-modal{padding:.8rem;}
+  .cal-modal-card{padding:1.2rem 1rem 1rem;}
+  .cal-modal-ttl{font-size:1.3rem;}
+  .cal-big table{border-spacing:.2rem;}
+  .cal-big th, .cal-big td{font-size:1.1rem; height:3.2rem; border-radius:.5rem;}
+  .cal-big th{font-size:.75rem; height:1.5rem;}
+}
 
 /* ────── 토스트 ────── */
 .toast{
@@ -714,6 +819,20 @@ main{max-width:1100px; margin:0 auto; padding:1.5rem;}
 
 <div class="toast" id="toast"></div>
 
+<!-- ────── 월 상세 모달 ────── -->
+<div class="cal-modal" id="cal-modal" role="dialog" aria-modal="true" aria-labelledby="cal-modal-ttl">
+  <div class="cal-modal-card">
+    <div class="cal-modal-head">
+      <button type="button" class="cal-modal-nav" data-mnav="-1" title="이전 달">◀</button>
+      <h3 class="cal-modal-ttl" id="cal-modal-ttl"><span class="y">—</span><span id="cal-modal-mo">—</span>월</h3>
+      <button type="button" class="cal-modal-nav" data-mnav="+1" title="다음 달">▶</button>
+      <button type="button" class="cal-modal-close" id="cal-modal-close" title="닫기 (ESC)" aria-label="닫기">✕</button>
+    </div>
+    <div class="cal-big" id="cal-big"></div>
+    <div class="modal-hol-list" id="cal-modal-hol"></div>
+  </div>
+</div>
+
 <script>
 /* ========== 데이터 ========== */
 const WEEK_KOR = ['일','월','화','수','목','금','토'];
@@ -957,6 +1076,7 @@ function applyAPI(apiHols, forYear){
   renderYearGrid();
   renderHolidays();
   if (typeof renderSelChip === 'function') renderSelChip();
+  if (typeof renderMonthModal === 'function' && modalMonth != null) renderMonthModal();
 }
 
 /* ========== 계산기 ========== */
@@ -1110,6 +1230,129 @@ $('#md-today').addEventListener('click', ()=>{
 });
 $('#md-go').addEventListener('click', flashSelMonth);
 
+/* ========== 월 상세 모달 ========== */
+let modalMonth = null;
+
+function buildMonthBigHTML(month){
+  const dim = daysInMonth(YEAR, month);
+  const firstDow = dayOfWeek(month, 1);
+  const todayIsThisMonth = TODAY.getFullYear() === YEAR && TODAY.getMonth()+1 === month;
+  const todayD = todayIsThisMonth ? TODAY.getDate() : -1;
+
+  const cells = [];
+  for (let i = 0; i < firstDow; i++) cells.push({d:null});
+  for (let d = 1; d <= dim; d++){
+    const dow = (firstDow + d - 1) % 7;
+    const hol = getHoliday(month, d);
+    cells.push({d, dow, hol});
+  }
+  while (cells.length % 7) cells.push({d:null});
+
+  let rows = '';
+  for (let i = 0; i < cells.length; i += 7){
+    rows += '<tr>' + cells.slice(i, i+7).map(c => {
+      if (!c.d) return '<td></td>';
+      const cls = ['day','day-pick'];
+      if (c.d === todayD) cls.push('today');
+      else if (c.hol && c.hol.sub) cls.push('sub');
+      else if (c.hol) cls.push('hol');
+      else if (c.dow === 0) cls.push('sun');
+      else if (c.dow === 6) cls.push('sat');
+      if (month === SEL.m && c.d === SEL.d) cls.push('sel');
+      const holName = c.hol ? `<span class="hol-name">${c.hol.name}</span>` : '';
+      return `<td class="${cls.join(' ')}" data-d="${c.d}">${c.d}${holName}</td>`;
+    }).join('') + '</tr>';
+  }
+  return `<table>
+    <tr><th class="sun">일</th><th>월</th><th>화</th><th>수</th><th>목</th><th>금</th><th class="sat">토</th></tr>
+    ${rows}
+  </table>`;
+}
+
+function renderMonthModal(){
+  if (modalMonth == null) return;
+  const m = modalMonth;
+  $('#cal-modal-ttl .y').textContent = `${YEAR}년`;
+  $('#cal-modal-mo').textContent = m;
+  $('#cal-big').innerHTML = buildMonthBigHTML(m);
+  const hols = HOLIDAYS.filter(h => h.m === m);
+  const box = $('#cal-modal-hol');
+  if (hols.length){
+    box.innerHTML = `<div class="sec-label">🎉 ${m}월 쉬는 날 (${hols.length}개)</div>` +
+      hols.map(h => {
+        const dow = WEEK_KOR[dayOfWeek(h.m, h.d)];
+        return `<div class="modal-hol-item ${h.sub?'sub':''}">
+          <span class="d">${h.d}일 (${dow})</span>
+          <span class="n">${h.name}</span>
+        </div>`;
+      }).join('');
+    box.style.display = '';
+  } else {
+    box.innerHTML = `<div class="sec-label" style="text-align:center; margin-top:.3rem;">${m}월에는 공휴일이 없어요.</div>`;
+    box.style.display = '';
+  }
+}
+
+function openMonthModal(m){
+  modalMonth = m;
+  renderMonthModal();
+  const overlay = $('#cal-modal');
+  overlay.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeMonthModal(){
+  const overlay = $('#cal-modal');
+  overlay.classList.remove('open');
+  document.body.style.overflow = '';
+  modalMonth = null;
+}
+
+function shiftModalMonth(delta){
+  if (modalMonth == null) return;
+  let m = modalMonth + delta;
+  if (m < 1) m = 12;
+  if (m > 12) m = 1;
+  modalMonth = m;
+  renderMonthModal();
+}
+
+/* 월 카드 클릭 → 모달 열기 (이벤트 위임) */
+$('#year-grid').addEventListener('click', (e) => {
+  const card = e.target.closest('.month-card');
+  if (!card) return;
+  const idx = Array.prototype.indexOf.call(card.parentElement.children, card);
+  openMonthModal(idx + 1);
+});
+
+/* 모달 내부 상호작용 */
+$('#cal-modal-close').addEventListener('click', closeMonthModal);
+$('#cal-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'cal-modal') closeMonthModal();
+});
+$$('[data-mnav]').forEach(b => b.addEventListener('click', () => shiftModalMonth(parseInt(b.dataset.mnav, 10))));
+
+/* 모달 안에서 날짜 클릭 → 선택 */
+$('#cal-big').addEventListener('click', (e) => {
+  const td = e.target.closest('td.day-pick');
+  if (!td) return;
+  const d = parseInt(td.dataset.d, 10);
+  if (!d || modalMonth == null) return;
+  SEL.m = modalMonth;
+  SEL.d = d;
+  applySel();
+  renderMonthModal();
+});
+
+/* ESC 로 닫기 */
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && $('#cal-modal').classList.contains('open')) closeMonthModal();
+  if ($('#cal-modal').classList.contains('open')){
+    if (e.key === 'ArrowLeft') shiftModalMonth(-1);
+    else if (e.key === 'ArrowRight') shiftModalMonth(1);
+  }
+});
+
 /* ========== 연도 변경 ========== */
 function setYear(y, opts){
   y = parseInt(y, 10);
@@ -1128,6 +1371,7 @@ function setYear(y, opts){
   renderHolidays();
   $('#calc-out').style.display = 'none';
   fetchHolidays();
+  if (typeof renderMonthModal === 'function' && modalMonth != null) renderMonthModal();
   if (opts && opts.scroll) $('#year-grid').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
